@@ -1,7 +1,7 @@
 # Reval Repository Instructions
 
 ## Product Identity
-Reval is **context integrity infrastructure** for AI agents—a local-first, graph-native control plane that keeps agent knowledge aligned with changing reality. It is not a generic memory store, vector cache, or foundation model wrapper.
+Reval is **context integrity infrastructure** for AI agents-a local-first, graph-native control plane that keeps agent knowledge aligned with changing reality. It is not a generic memory store, vector cache, or foundation model wrapper.
 
 The canonical product specification lives at [docs/product/vision.md](docs/product/vision.md).
 

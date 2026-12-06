@@ -1,6 +1,6 @@
 <div align="center">
   <a href="#use-case">
-    <img src="./assets/brand/banner.svg" alt="reval. — The Context Integrity Platform" width="100%" />
+    <img src="./assets/brand/banner.svg" alt="reval. - The Context Integrity Platform" width="100%" />
   </a>
 
   <p>
@@ -11,7 +11,7 @@
   </p>
 
   <p>
-    <strong>Context integrity infrastructure for AI agents</strong> — keep persistent knowledge, evidence, dependencies, and decisions aligned as reality changes.
+    <strong>Context integrity infrastructure for AI agents</strong> - keep persistent knowledge, evidence, dependencies, and decisions aligned as reality changes.
   </p>
 
   <p>
@@ -26,7 +26,7 @@
 
 ## Use case
 
-> *"The most dangerous context is not obviously wrong—it is context that used to be right."*
+> *"The most dangerous context is not obviously wrong-it is context that used to be right."*
 
 Long-running AI agents suffer from **context rot**: API specs drift, policies contradict legacy configs, supporting evidence goes stale, and executed decisions remain tethered to invalidated assumptions. Reval acts as an **embedded context integrity control plane** rather than a passive memory archive.
 
@@ -58,8 +58,8 @@ Instead of treating stored facts as isolated strings, Reval models **which relat
 | Relate mode | Storage behavior | Role in Reval |
 | --- | --- | --- |
 | **In memory** (`:memory:`) | Volatile RAM graph discarded when closed | Used exclusively for isolated `pytest` runs |
-| **Directory** | Splits state across Parquet segments, WAL logs, and lock sidecars | Not used — fragments portable workspace handoffs across directories |
-| **Single file** (`.rl`) | One self-contained embedded graph file with zero daemon | **Primary workspace mode** — durable, portable, and safely inspectable read-only |
+| **Directory** | Splits state across Parquet segments, WAL logs, and lock sidecars | Not used - fragments portable workspace handoffs across directories |
+| **Single file** (`.rl`) | One self-contained embedded graph file with zero daemon | **Primary workspace mode** - durable, portable, and safely inspectable read-only |
 
 - **What the graph models:**
   - **Nodes:** `Workspace`, `Source`, `SourceRevision`, `Evidence`, `Claim`, `Decision`, `InvalidationEvent`, and `RepairTask`.

@@ -126,16 +126,16 @@ Enterprise expansion comes after we establish the core engine's reliability.
 
 ## 06. The full user journey
 
-1. **Create a workspace** — Initialize a local, project-specific or organization-wide context graph.
-2. **Connect sources** — Link repositories, documentation, files, APIs, conversations and existing memory systems.
-3. **Build context** — Extract or explicitly register facts, evidence, dependencies and assumptions.
-4. **Connect agents** — Agents retrieve context and register which facts influence their decisions.
-5. **Detect changes** — Sentinel observes meaningful changes to connected sources.
-6. **Analyze the blast radius** — Reval traces the affected dependency paths and flags potentially stale context.
-7. **Enforce integrity policies** — Reval Gate determines whether affected knowledge should be blocked, annotated or revalidated.
-8. **Repair knowledge** — Generate evidence-backed replacements, request approval where needed and revalidate dependent context.
-9. **Resume agent operations** — Agents receive updated context, along with appropriate evidence and uncertainty.
-10. **Learn from the incident** — Preserve an audit trail and use the event to improve future context maintenance.
+1. **Create a workspace** - Initialize a local, project-specific or organization-wide context graph.
+2. **Connect sources** - Link repositories, documentation, files, APIs, conversations and existing memory systems.
+3. **Build context** - Extract or explicitly register facts, evidence, dependencies and assumptions.
+4. **Connect agents** - Agents retrieve context and register which facts influence their decisions.
+5. **Detect changes** - Sentinel observes meaningful changes to connected sources.
+6. **Analyze the blast radius** - Reval traces the affected dependency paths and flags potentially stale context.
+7. **Enforce integrity policies** - Reval Gate determines whether affected knowledge should be blocked, annotated or revalidated.
+8. **Repair knowledge** - Generate evidence-backed replacements, request approval where needed and revalidate dependent context.
+9. **Resume agent operations** - Agents receive updated context, along with appropriate evidence and uncertainty.
+10. **Learn from the incident** - Preserve an audit trail and use the event to improve future context maintenance.
 
 The loop repeats throughout the lifetime of the application.
 
@@ -245,13 +245,13 @@ defaults:
 
 Repair is more than changing a status from stale to fresh:
 
-1. **Change detected** — Identify the exact source revision
-2. **Impact analysis** — Traverse affected dependencies
-3. **Collect evidence** — Retrieve updated authoritative information
-4. **Generate candidate** — Produce a corrected context record
-5. **Validate candidate** — Check evidence and applicable policies
-6. **Commit revision** — Preserve the old version and register the new one
-7. **Propagate repair** — Reassess downstream knowledge
+1. **Change detected** - Identify the exact source revision
+2. **Impact analysis** - Traverse affected dependencies
+3. **Collect evidence** - Retrieve updated authoritative information
+4. **Generate candidate** - Produce a corrected context record
+5. **Validate candidate** - Check evidence and applicable policies
+6. **Commit revision** - Preserve the old version and register the new one
+7. **Propagate repair** - Reassess downstream knowledge
 
 Repairs can be deterministic, human-assisted or AI-assisted.
 
@@ -566,8 +566,8 @@ Reval Studio should feel like a combination of an observability platform, a grap
 | **Reval Mint** | `#55E6A5` | Primary accent; context satisfying its verification policy |
 | **Amber** | `#FFB66C` | Uncertainty / needs review |
 | **Coral** | `#EF6767` | Established integrity failure |
-| **Geist** | — | Interface typography |
-| **JetBrains Mono** | — | Code and technical data |
+| **Geist** | - | Interface typography |
+| **JetBrains Mono** | - | Code and technical data |
 
 The aesthetic is dark, precise, restrained and technical. Amber signals uncertainty, red signals established integrity failures and mint signals context that satisfies its verification policy.
 
@@ -720,7 +720,7 @@ The north-star metric should be the rate at which agents receive context that sa
 
 ### Reval Lab evaluation strategy
 
-Create an open benchmark suite called **ContextRotBench** to test agents under controlled scenarios involving outdated facts, conflicting documents, changed requirements, superseded policies, disappearing evidence, dependency cascades, temporal ambiguity and incomplete provenance—comparing Reval against naive retrieval, TTL-based expiration, periodic full refresh, temporal memory systems and manually managed context.
+Create an open benchmark suite called **ContextRotBench** to test agents under controlled scenarios involving outdated facts, conflicting documents, changed requirements, superseded policies, disappearing evidence, dependency cascades, temporal ambiguity and incomplete provenance-comparing Reval against naive retrieval, TTL-based expiration, periodic full refresh, temporal memory systems and manually managed context.
 
 ---
 
@@ -728,10 +728,10 @@ Create an open benchmark suite called **ContextRotBench** to test agents under c
 
 Open-source infrastructure with an optional commercial control plane *(hypothetical exploration; pricing, demand and operating economics have not been validated)*:
 
-- **REVAL OSS (Free):** Individual developers and open-source projects — core integrity engine, local context graph, Python SDK and CLI, local Studio, MCP integration.
-- **REVAL PRO (\$19–49/mo):** Independent developers and professionals — managed monitoring, cloud synchronization, advanced connectors, extended analytics.
-- **REVAL TEAM (\$99–299/mo):** AI product teams and startups — shared workspaces, multi-agent governance, review workflows, team-wide monitoring.
-- **REVAL ENTERPRISE (Custom):** Organizations operating critical AI systems — private deployment, enterprise permissions, compliance reporting, fleet-wide policies.
+- **REVAL OSS (Free):** Individual developers and open-source projects - core integrity engine, local context graph, Python SDK and CLI, local Studio, MCP integration.
+- **REVAL PRO (\$19–49/mo):** Independent developers and professionals - managed monitoring, cloud synchronization, advanced connectors, extended analytics.
+- **REVAL TEAM (\$99–299/mo):** AI product teams and startups - shared workspaces, multi-agent governance, review workflows, team-wide monitoring.
+- **REVAL ENTERPRISE (Custom):** Organizations operating critical AI systems - private deployment, enterprise permissions, compliance reporting, fleet-wide policies.
 
 We should not monetize access to basic correctness features. That would weaken developer trust.
 
@@ -829,13 +829,13 @@ This is the proposed mature repository structure. Create modules as they become 
 
 *(Capability milestones, not promised release dates.)*
 
-- **v0.1 — Genesis (Foundation release):** Embedded context graph, source revisions, dependency registration, impact analysis, integrity-aware retrieval and Studio.
-- **v0.2 — Sentinel (Continuous awareness):** Source connectors, background monitoring, semantic change detection and integrity incidents.
-- **v0.3 — Renewal (Knowledge repair):** Automated verification, repair queues, evidence reconciliation, policy enforcement and approval workflows.
-- **v0.4 — Connect (Developer ecosystem):** Stable Python and TypeScript SDKs, MCP server, memory adapters and agent framework integrations.
-- **v0.5 — Chronos (Temporal intelligence):** Historical context snapshots, advanced dependency semantics, revision analysis and decision replay.
-- **v1.0 — Reval Platform (Production-ready infrastructure):** Stable interfaces, reliability guarantees, portable workspaces, comprehensive testing and ContextRotBench.
-- **v2.0 — Reval Cloud (Organizational scale):** Managed monitoring, multi-agent fleet governance, collaboration, secure synchronization and enterprise deployments.
+- **v0.1 - Genesis (Foundation release):** Embedded context graph, source revisions, dependency registration, impact analysis, integrity-aware retrieval and Studio.
+- **v0.2 - Sentinel (Continuous awareness):** Source connectors, background monitoring, semantic change detection and integrity incidents.
+- **v0.3 - Renewal (Knowledge repair):** Automated verification, repair queues, evidence reconciliation, policy enforcement and approval workflows.
+- **v0.4 - Connect (Developer ecosystem):** Stable Python and TypeScript SDKs, MCP server, memory adapters and agent framework integrations.
+- **v0.5 - Chronos (Temporal intelligence):** Historical context snapshots, advanced dependency semantics, revision analysis and decision replay.
+- **v1.0 - Reval Platform (Production-ready infrastructure):** Stable interfaces, reliability guarantees, portable workspaces, comprehensive testing and ContextRotBench.
+- **v2.0 - Reval Cloud (Organizational scale):** Managed monitoring, multi-agent fleet governance, collaboration, secure synchronization and enterprise deployments.
 
 The hackathon is Genesis, the first slice through the larger platform. Every feature implemented for it should have a legitimate home in the long-term architecture.
 
@@ -902,7 +902,7 @@ We are building the infrastructure that keeps knowledge alive.
 
 ## 25. Canonical product definition
 
-**reval.** — *The context integrity platform for AI agents.*
+**reval.** - *The context integrity platform for AI agents.*
 
 Reval is an open-source, graph-native, local-first platform that helps AI systems maintain reliable context by connecting knowledge to evidence, tracking dependencies, detecting changes, analyzing downstream impact and selectively repairing affected information.
 

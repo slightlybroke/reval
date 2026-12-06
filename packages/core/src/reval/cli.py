@@ -45,7 +45,7 @@ def _add_common_flags(target: argparse.ArgumentParser, *, suppress_defaults: boo
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="reval",
-        description="Reval — The Context Integrity Platform built on Relate.",
+        description="Reval - The Context Integrity Platform built on Relate.",
     )
     _add_common_flags(parser, suppress_defaults=False)
 
