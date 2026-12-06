@@ -1,7 +1,5 @@
 <img src="./logo.svg" alt="Reval" width="164" />
 
-# Reval
-
 The context integrity platform for AI agents — keeping persistent agent knowledge, evidence, dependencies, and decisions aligned as reality changes.
 
 ## Use case
