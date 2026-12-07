@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  accent-color: #55E6A5;
+  --bg-graphite: #0B1210;
+  --surface-1: #101B17;
+  --surface-2: #16251F;
+  --border-subtle: #1F372E;
+  --border-strong: #2E5245;
+  --mint: #55E6A5;
+  --amber: #FFB66C;
+  --coral: #EF6767;
+  --text-primary: #F1FAF5;
+  --text-muted: #9AB4AA;
+  --font-sans: "Geist", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background-color: var(--bg-graphite);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  scrollbar-color: #2E5245 #0B1210;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+::selection {
+  background-color: rgba(85, 230, 165, 0.28);
+  color: #F1FAF5;
+}
+
+:where(a, button, input, select, textarea, [tabindex="0"]):focus-visible {
+  outline: 2px solid #55E6A5;
+  outline-offset: 2px;
+}
+
+input:not([type="range"]):user-invalid,
+textarea:user-invalid,
+select:user-invalid {
+  border-color: #EF6767;
+}
+
+.skip-link {
+  position: fixed;
+  left: -9999px;
+  top: 0.75rem;
+  z-index: 100;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.5rem;
+  background: #55E6A5;
+  color: #0B1210;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus-visible {
+  left: 0.75rem;
+}
+
+.table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(560px, 72vh);
+  container-type: inline-size;
+}
+
+.table-wrapper table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.table-wrapper thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background-color: #13201B;
+}
+
+dialog:modal {
+  margin: auto;
+  max-width: min(560px, 92vw);
+  width: 100%;
+  border: 1px solid #2E5245;
+  border-radius: 0.875rem;
+  background: #101B17;
+  color: #F1FAF5;
+  padding: 0;
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(6, 10, 9, 0.78);
+  backdrop-filter: blur(4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

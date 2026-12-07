@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from reval.engine import Reval
-from reval.models import DecisionStatus, DependencySemantics, DependencySpec
+from reval.models import AuthorityLevel, DecisionStatus, DependencySemantics, DependencySpec
 
 
 def seed_demo_workspace(database: str | Path) -> Path:
@@ -52,6 +52,8 @@ def seed_demo_workspace(database: str | Path) -> Path:
             object_value="HS256_JWT",
             statement="Authentication service issues HS256 JWT tokens.",
             source_id="auth-spec",
+            authority=AuthorityLevel.AUTHORITATIVE,
+            confidence=0.85,
             observed_at="2026-11-01T12:05:00+00:00",
         )
         rv.remember(
@@ -61,6 +63,8 @@ def seed_demo_workspace(database: str | Path) -> Path:
             object_value="MFA_REQUIRED",
             statement="Admin APIs require MFA under the production security policy.",
             source_id="security-policy",
+            authority=AuthorityLevel.AUTHORITATIVE,
+            confidence=0.9,
             observed_at="2026-11-05T09:10:00+00:00",
         )
         rv.remember(
@@ -70,6 +74,8 @@ def seed_demo_workspace(database: str | Path) -> Path:
             object_value="HS256_SHARED_SECRET",
             statement="API gateway validates bearer tokens with shared HS256 secret and enforces MFA on admin routes.",
             source_id="auth-spec",
+            authority=AuthorityLevel.DERIVED,
+            confidence=0.75,
             depends_on=[
                 DependencySpec("ctx_auth_signing", DependencySemantics.DERIVED_FROM),
                 DependencySpec("ctx_sec_mfa", DependencySemantics.CONSTRAINED_BY),
@@ -83,6 +89,8 @@ def seed_demo_workspace(database: str | Path) -> Path:
             object_value="auth_spec_overview",
             statement="Developer onboarding guide links to the authentication architecture overview.",
             source_id="security-policy",
+            authority=AuthorityLevel.SECONDARY,
+            confidence=0.7,
             depends_on=[
                 DependencySpec("ctx_auth_signing", DependencySemantics.REFERENCES),
             ],
@@ -95,10 +103,12 @@ def seed_demo_workspace(database: str | Path) -> Path:
             object_value="X-Billing-Signature-v2",
             statement="Billing webhooks use X-Billing-Signature-v2 for payload verification.",
             source_id="billing-api",
+            authority=AuthorityLevel.AUTHORITATIVE,
+            confidence=0.85,
             observed_at="2026-11-12T10:15:00+00:00",
         )
 
-        # Contradictory session timeout claims across two authoritative sources -> disputed
+        # Contradictory session timeout claims across two sources -> disputed
         rv.remember(
             claim_id="ctx_timeout_policy",
             subject="session",
@@ -106,6 +116,8 @@ def seed_demo_workspace(database: str | Path) -> Path:
             object_value="15",
             statement="Session timeout is 15 minutes per production security policy.",
             source_id="security-policy",
+            authority=AuthorityLevel.AUTHORITATIVE,
+            confidence=0.85,
             observed_at="2026-11-05T09:20:00+00:00",
         )
         rv.remember(
@@ -115,6 +127,8 @@ def seed_demo_workspace(database: str | Path) -> Path:
             object_value="60",
             statement="Session timeout is 60 minutes in legacy gateway configuration.",
             source_id="legacy-gateway-cfg",
+            authority=AuthorityLevel.SECONDARY,
+            confidence=0.55,
             observed_at="2026-11-10T14:05:00+00:00",
         )
 

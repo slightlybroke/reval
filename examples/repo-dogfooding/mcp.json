@@ -1,0 +1,28 @@
+{
+  "mcpServers": {
+    "reval": {
+      "command": "reval",
+      "args": [
+        "mcp",
+        "--db",
+        "examples/repo-dogfooding/.reval/repo_context.rl",
+        "--workspace",
+        "reval-dogfooding"
+      ],
+      "env": {
+        "REVAL_API_TOKEN": ""
+      }
+    },
+    "reval-readonly": {
+      "command": "reval",
+      "args": [
+        "mcp",
+        "--db",
+        "examples/repo-dogfooding/.reval/repo_context.rl",
+        "--workspace",
+        "reval-dogfooding",
+        "--read-only"
+      ]
+    }
+  }
+}

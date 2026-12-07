@@ -17,14 +17,21 @@ htmlcov/
 # Relate scratch artifacts (keep tracked workspace stores under data/)
 *.rl.wal
 *.rl-journal
+*.rl.server.json
 .relate.lock
 .relate.writer
+.reval/
 
 # Node / frontend
 node_modules/
+apps/studio/dist/
+apps/web/dist/
 
 # OS / Editor
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+
+# Local hackathon / submission materials (not for GitHub)
+submission/

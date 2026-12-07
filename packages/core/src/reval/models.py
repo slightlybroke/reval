@@ -20,6 +20,24 @@ class ClaimStatus(str, Enum):
     ARCHIVED = "archived"
 
 
+class FreshnessState(str, Enum):
+    """Independent freshness dimension for context records."""
+
+    FRESH = "fresh"
+    STALE = "stale"
+    EXPIRED = "expired"
+    UNKNOWN = "unknown"
+
+
+class AuthorityLevel(str, Enum):
+    """Source authority classification kept separate from freshness and confidence."""
+
+    AUTHORITATIVE = "authoritative"
+    SECONDARY = "secondary"
+    DERIVED = "derived"
+    UNVERIFIED = "unverified"
+
+
 class DependencySemantics(str, Enum):
     """Typed dependency edge semantics governing change propagation."""
 
@@ -49,12 +67,28 @@ class RetrievalPolicy(str, Enum):
     HISTORICAL = "historical"
 
 
+class HistoricalMode(str, Enum):
+    """Semantics for historical retrieval queries."""
+
+    KNOWN_AT = "known_at"
+    APPLICABLE_AT = "applicable_at"
+
+
 class DecisionStatus(str, Enum):
-    """Execution and integrity state for recorded agent decisions."""
+    """Execution lifecycle status for recorded agent decisions."""
 
     PROPOSED = "proposed"
+    PENDING = "pending"
     EXECUTED = "executed"
+
+
+class DecisionIntegrityStatus(str, Enum):
+    """Integrity / remediation status for recorded agent decisions."""
+
+    VERIFIED = "verified"
     NEEDS_REVIEW = "needs_review"
+    REMEDIATION_REQUIRED = "remediation_required"
+    REMEDIATED = "remediated"
 
 
 @dataclass(frozen=True)
@@ -76,8 +110,12 @@ class SourceUpdateResult:
     directly_stale_claims: list[str] = field(default_factory=list)
     cascaded_stale_claims: list[str] = field(default_factory=list)
     unaffected_reference_claims: list[str] = field(default_factory=list)
+    unaffected_source_claims: list[str] = field(default_factory=list)
     flagged_decisions: list[str] = field(default_factory=list)
+    remediation_required_decisions: list[str] = field(default_factory=list)
     invalidation_event_id: str | None = None
+    analysis_mode: str = "no_change"
+    limitations: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -125,6 +163,14 @@ class RetrievedItem:
     environment: str
     status: str
     revision: int
+    freshness_state: str = FreshnessState.FRESH.value
+    confidence: float = 0.7
+    authority: str = AuthorityLevel.SECONDARY.value
+    valid_from: str = ""
+    valid_to: str | None = None
+    observed_at: str = ""
+    recorded_at: str = ""
+    verified_at: str | None = None
     warning: str | None = None
     evidence_sources: list[str] = field(default_factory=list)
 
@@ -140,6 +186,9 @@ class BlockedItem:
     statement: str
     status: str
     reason: str
+    freshness_state: str = FreshnessState.STALE.value
+    confidence: float = 0.4
+    authority: str = AuthorityLevel.SECONDARY.value
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -153,6 +202,8 @@ class RetrievalResult:
     policy: str
     items: list[RetrievedItem] = field(default_factory=list)
     blocked: list[BlockedItem] = field(default_factory=list)
+    as_of: str | None = None
+    historical_mode: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -170,6 +221,8 @@ class WorkspaceHealth:
     open_repair_tasks: int
     decisions_needing_review: int
     total_decisions: int
+    remediation_required_decisions: int = 0
+    schema_version: int = 2
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -185,6 +238,54 @@ class RepairResult:
     resolved_tasks: int
     downstream_pending_claims: list[str] = field(default_factory=list)
     restored_decisions: list[str] = field(default_factory=list)
+    remediation_required_decisions: list[str] = field(default_factory=list)
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass(frozen=True)
+class DisputeResolutionResult:
+    """Outcome of resolving one or more conflicts for a disputed claim."""
+
+    winning_claim_id: str
+    winning_status: str
+    invalidated_claim_ids: list[str]
+    remaining_conflicts: list[str]
+    resolution_event_id: str
+    resolved_tasks: int
+    cascaded_stale_claims: list[str] = field(default_factory=list)
+    restored_decisions: list[str] = field(default_factory=list)
+    remediation_required_decisions: list[str] = field(default_factory=list)
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass(frozen=True)
+class DecisionRemediationResult:
+    """Outcome of explicitly remediating an executed or flagged decision."""
+
+    decision_id: str
+    integrity_status: str
+    actor: str
+    remediation_note: str
+    action_taken: str
+    resolved_tasks: int
+    remediated_at: str
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass(frozen=True)
+class GraphSnapshot:
+    """Complete serializable graph export for Studio and external inspection."""
+
+    workspace_id: str
+    nodes: list[dict[str, Any]]
+    edges: list[dict[str, Any]]
+    summary: dict[str, Any]
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

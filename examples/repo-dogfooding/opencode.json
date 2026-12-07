@@ -1,0 +1,17 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "reval": {
+      "type": "local",
+      "command": [
+        "reval",
+        "mcp",
+        "--db",
+        "examples/repo-dogfooding/.reval/repo_context.rl",
+        "--workspace",
+        "reval-dogfooding"
+      ],
+      "enabled": true
+    }
+  }
+}

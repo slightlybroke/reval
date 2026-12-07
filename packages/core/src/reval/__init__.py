@@ -1,12 +1,30 @@
 """Reval: The Context Integrity Platform."""
 
-from reval.engine import Reval
+from reval.assurance import AssuranceGap, AssuranceReport
+from reval.discovery import (
+    ContextExtractor,
+    DiscoveredCandidate,
+    DiscoveryReport,
+    ExtractionInput,
+    ExtractorProposal,
+    OpenAICompatibleExtractor,
+    ProposedDependency,
+)
+from reval.engine import Reval, extract_sections, normalize_utc
+from reval.graph import RelateStore, StoreLockedError
 from reval.models import (
+    AuthorityLevel,
     BlockedItem,
     ClaimStatus,
+    DecisionIntegrityStatus,
+    DecisionRemediationResult,
     DecisionStatus,
     DependencySemantics,
     DependencySpec,
+    DisputeResolutionResult,
+    FreshnessState,
+    GraphSnapshot,
+    HistoricalMode,
     ImpactPath,
     ImpactReport,
     RepairResult,
@@ -16,20 +34,42 @@ from reval.models import (
     SourceUpdateResult,
     WorkspaceHealth,
 )
+from reval.owner import WorkspaceOwner
 
 __all__ = [
+    "AssuranceGap",
+    "AssuranceReport",
+    "AuthorityLevel",
     "BlockedItem",
     "ClaimStatus",
+    "ContextExtractor",
+    "DecisionIntegrityStatus",
+    "DecisionRemediationResult",
     "DecisionStatus",
     "DependencySemantics",
     "DependencySpec",
+    "DiscoveredCandidate",
+    "DiscoveryReport",
+    "DisputeResolutionResult",
+    "ExtractionInput",
+    "ExtractorProposal",
+    "FreshnessState",
+    "GraphSnapshot",
+    "HistoricalMode",
     "ImpactPath",
     "ImpactReport",
+    "OpenAICompatibleExtractor",
+    "ProposedDependency",
+    "RelateStore",
     "RepairResult",
     "RetrievalPolicy",
     "RetrievalResult",
     "RetrievedItem",
     "Reval",
     "SourceUpdateResult",
+    "StoreLockedError",
     "WorkspaceHealth",
+    "WorkspaceOwner",
+    "extract_sections",
+    "normalize_utc",
 ]
