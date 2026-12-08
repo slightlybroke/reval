@@ -30,10 +30,10 @@ Pair your assistant configuration with [AGENT_CONTEXT_PROTOCOL.md](AGENT_CONTEXT
 
 ## 4. Evaluate a live assistant before & after drift
 
-Run a repeatable Gemini CLI (`gemini-3.5-flash-lite`) before/after source-drift task evaluation inside a temporary staged copy:
+Run a guided Gemini CLI (`gemini-3.5-flash-lite`) before/after source-drift task evaluation inside a temporary staged copy using explicit `--read-only` MCP permissions and `--approval-mode plan` *(Note: invoking `gemini` sends prompts and read-only MCP tool responses to Google's external model endpoint)*:
 
-```bash
-python examples/repo-dogfooding/eval_agent_task.py
+```powershell
+.\.venv\Scripts\python.exe examples\repo-dogfooding\eval_agent_task.py
 ```
 
-Captured results from running [`eval_agent_task.py`](eval_agent_task.py) on this environment live in [AGENT_EVAL_REPORT.md](AGENT_EVAL_REPORT.md).
+Captured results from both the hardened `--read-only` rerun and the initial guided trial live in [AGENT_EVAL_REPORT.md](AGENT_EVAL_REPORT.md).

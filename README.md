@@ -15,15 +15,39 @@
   </p>
 
   <p>
+    <strong>Website:</strong> <a href="https://try-reval.vercel.app/">https://try-reval.vercel.app/</a> &nbsp;·&nbsp;
+    <strong>Repository:</strong> <a href="https://github.com/slightlybroke/reval">https://github.com/slightlybroke/reval</a>
+  </p>
+
+  <p>
+    <a href="#quickstart">Quickstart</a> &nbsp;·&nbsp;
     <a href="#use-case">Use case</a> &nbsp;·&nbsp;
     <a href="#how-it-uses-relate">How it uses Relate</a> &nbsp;·&nbsp;
     <a href="#setup-and-run">Setup and run</a> &nbsp;·&nbsp;
     <a href="#reval-studio">Reval Studio</a> &nbsp;·&nbsp;
     <a href="#mcp-server--sentinel">MCP &amp; Sentinel</a> &nbsp;·&nbsp;
-    <a href="#benchmarks--limitations">Benchmarks</a> &nbsp;·&nbsp;
+    <a href="#architecture--benchmarks">Benchmarks</a> &nbsp;·&nbsp;
     <a href="#where-the-data-lives">Where the data lives</a>
   </p>
 </div>
+
+---
+
+## Quickstart
+
+1. **Explore the public browser walkthrough:** Visit [https://try-reval.vercel.app/](https://try-reval.vercel.app/) *(client-side simulation with zero writable backend)*.
+2. **Run the deterministic coding-agent example (temporary local `.rl` store):**
+   ```powershell
+   git clone https://github.com/slightlybroke/reval.git
+   cd reval
+   python -m venv .venv
+   .\.venv\Scripts\python.exe -m pip install -e ".[all]"
+   .\.venv\Scripts\python.exe examples\coding-agent\demo.py
+   ```
+3. **Launch local Reval Studio on `http://127.0.0.1:8787`:**
+   ```powershell
+   .\.venv\Scripts\reval.exe serve --db data\reval.rl --port 8787
+   ```
 
 ---
 
@@ -56,7 +80,7 @@ Instead of treating stored facts as isolated strings, Reval models **which relat
 ## How it uses Relate
 
 - **Mode:** `single file`
-- **Why this mode:** Reval is local-first infrastructure built to run alongside an agent without an external database server. Choosing **single-file (`.rl`)** mode stores the entire context graph—sources, revisions, claims, transitions, evidence, dependencies, decisions, and repair tasks—in one self-contained, portable artifact that can be inspected, backed up, handed off between agents, or opened in `read_only=True` mode. Because `relate-db` connections are thread-affine (`threadsafety = 1`) and `.rl` files hold an exclusive lock when opened writable, active servers route all reads and writes through a single dedicated `WorkspaceOwner` worker thread while CLI and MCP clients automatically bridge to the running server when active.
+- **Why this mode:** Reval is local-first infrastructure built to run alongside an agent without an external database server. Choosing **single-file (`.rl`)** mode lets Relate provide the persistent graph representation and parameterized Cypher storage (`Source`, `SourceRevision`, `Evidence`, `Claim`, typed `DEPENDS_ON`, `Decision`, and `RepairTask` records) in one portable artifact that opens safely in `read_only=True` inspection mode when idle. Reval layers a dedicated database owner thread—**`WorkspaceOwner (Dedicated Database Owner Thread)`**—on top to serialize workspace reads and writes through a FIFO queue for Relate's thread-affine connections (`threadsafety = 1`), supporting both active server IPC coordination (`reval serve`) and `--standalone` client sessions.
 
 | Relate mode | Storage behavior | Role in Reval |
 | --- | --- | --- |
@@ -73,27 +97,36 @@ Instead of treating stored facts as isolated strings, Reval models **which relat
 
 ### Prerequisites
 
-- Python `3.11+`
-- Node.js `20+` *(optional — only needed when rebuilding Studio UI sources; compiled Studio assets are packaged inside `reval-engine`)*
+- Python `>=3.11` declared in `pyproject.toml` *(verified end-to-end on Windows 11 with **Python `3.12.10`**; Python `3.11` has not been independently verified on this host)*.
+- Node.js `20+` *(optional — only needed when rebuilding Studio UI sources; compiled Studio assets are packaged inside `reval-engine`)*.
 
 ### 1. Install
 
-> **Distribution status (`v0.1.0`):** Install from source in editable or wheel mode below. PyPI lookup on `2026-12-07` confirmed `reval-engine` returns HTTP `404` (unpublished; planned for a subsequent release), whereas `reval` returns HTTP `200` (held by an unrelated package). The standalone public landing site in [`apps/web/`](apps/web/README.md) documents source installation cleanly alongside planned PyPI distribution.
+> **Distribution status (`v0.1.0`):** Reval `v0.1.0` is currently distributed from source (`https://github.com/slightlybroke/reval`). PyPI publication is planned *(detailed package registry verification notes live in [`docs/releases/v0.1.0.md`](docs/releases/v0.1.0.md))*. Clone the default `main` branch below; once remote tag `v0.1.0` is pushed, `git clone --branch v0.1.0 ...` can target the release tag specifically.
+
+**Windows PowerShell (tested; uses explicit `.venv` executable paths without relying on shell activation):**
+
+```powershell
+git clone https://github.com/slightlybroke/reval.git
+cd reval
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[all]"
+```
+
+**macOS / Linux (Unix shell equivalent; unexecuted on Windows host):**
 
 ```bash
 git clone https://github.com/slightlybroke/reval.git
 cd reval
-python -m venv .venv
-# Windows (PowerShell): .\.venv\Scripts\Activate.ps1
-# macOS / Linux:        source .venv/bin/activate
-pip install -e ".[all]"
+python3 -m venv .venv
+.venv/bin/python -m pip install -e ".[all]"
 ```
 
 For development and running tests:
 
-```bash
-pip install -e ".[dev]"
-pytest -v
+```powershell
+.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+.\.venv\Scripts\pytest.exe -v
 ```
 
 *(Modular extras are also available: `pip install -e ".[api]"`, `".[sentinel]"`, or `".[mcp]"`.)*
@@ -102,53 +135,51 @@ pytest -v
 
 Run against the pre-populated single-file Relate graph at [`data/reval.rl`](data/reval.rl):
 
-```bash
-reval health
-reval discover ./docs --preview
-reval assurance
-reval impact auth-spec
-reval repair ctx_auth_signing --preview
-reval retrieve "authentication" --policy strict
-reval retrieve "authentication" --policy advisory
-reval retrieve "authentication" --policy historical --as-of 2026-11-15T00:00:00Z --historical-mode known_at
-reval inspect dec_gateway_jwt
+```powershell
+.\.venv\Scripts\reval.exe health
+.\.venv\Scripts\reval.exe discover ./docs --preview
+.\.venv\Scripts\reval.exe assurance
+.\.venv\Scripts\reval.exe impact auth-spec
+.\.venv\Scripts\reval.exe repair ctx_auth_signing --preview
+.\.venv\Scripts\reval.exe retrieve "authentication" --policy strict
+.\.venv\Scripts\reval.exe retrieve "authentication" --policy advisory
+.\.venv\Scripts\reval.exe retrieve "authentication" --policy historical --as-of 2026-11-15T00:00:00Z --historical-mode known_at
+.\.venv\Scripts\reval.exe inspect dec_gateway_jwt
 ```
 
 ### 3. Run the examples
 
-[`examples/coding-agent/demo.py`](examples/coding-agent/demo.py) runs a self-contained deterministic walkthrough in a temporary workspace: registering real Markdown/YAML files on disk, performing initial `strict` retrieval, modifying a source file on disk, blocking stale context while preserving `references`, repairing claims selectively, and explicitly remediating an `executed` deployment decision:
+[`examples/coding-agent/demo.py`](examples/coding-agent/demo.py) runs a deterministic walkthrough in a temporary workspace (starting in verified pre-drift state, blocking stale claims on disk drift while sparing `references`, repairing claims via `SUPERSEDES`, and recording a clearly labeled simulated operator remediation). [`examples/coding-agent/recording_workspace.py`](examples/coding-agent/recording_workspace.py) creates a repeatable persistent pre-drift workspace under `.reval/recording-workspace/recording.rl`:
 
-```bash
-python examples/coding-agent/demo.py
+```powershell
+.\.venv\Scripts\python.exe examples\coding-agent\demo.py
+.\.venv\Scripts\python.exe examples\coding-agent\recording_workspace.py --reset
 ```
 
-[`examples/repo-dogfooding/`](examples/repo-dogfooding/README.md) applies Reval to its own repository documents (`AGENTS.md`, `README.md`, [`docs/product/vision.md`](docs/product/vision.md), [`docs/architecture/overview.md`](docs/architecture/overview.md), and `pyproject.toml`):
+[`examples/repo-dogfooding/README.md`](examples/repo-dogfooding/README.md) applies Reval to repository documentation cleanly inside an isolated workspace (`init_workspace.py`, `demo_drift.py`, and guided Gemini CLI evaluation [`AGENT_EVAL_REPORT.md`](examples/repo-dogfooding/AGENT_EVAL_REPORT.md)):
 
-```bash
-# Stage an isolated dogfooding store without mutating canonical files or data/reval.rl
-python examples/repo-dogfooding/init_workspace.py
-
-# Run a temporary-directory drift, granular section invalidation, repair, and remediation demo
-python examples/repo-dogfooding/demo_drift.py
+```powershell
+.\.venv\Scripts\python.exe examples\repo-dogfooding\init_workspace.py
+.\.venv\Scripts\python.exe examples\repo-dogfooding\demo_drift.py
 ```
 
 ### 4. Launch Reval Studio
 
 Start the single-owner FastAPI control plane and compiled Studio UI on `http://127.0.0.1:8787`:
 
-```bash
-reval serve --db data/reval.rl --port 8787
+```powershell
+.\.venv\Scripts\reval.exe serve --db data\reval.rl --port 8787
 ```
 
-Optionally monitor local documentation directories simultaneously in the same owning process:
+Optionally monitor local documentation directories simultaneously inside the dedicated owner process:
 
-```bash
-reval serve --db data/reval.rl --port 8787 --watch ./docs
+```powershell
+.\.venv\Scripts\reval.exe serve --db data\reval.rl --port 8787 --watch ./docs
 ```
 
 ## Reval Studio
 
-Reval Studio ships pre-compiled inside `reval-engine` (no runtime Node.js required) and provides **Overview**, **Discover** (staged candidate review from files and revisions), **Assurance** (8 structural coverage diagnostics), **Graph Explorer**, **Context Registry**, **Sources** (with immutable `SUPERSEDES` revision history inspection), **Repairs & Disputes** (with diff + downstream blast-radius previews), **Policy Simulator**, and **Activity** views backed live by Relate.
+Reval Studio ships pre-compiled inside `reval-engine` (no runtime Node.js required) and provides **Overview**, **Discover** (staged candidate review from files and revisions), **Assurance** (eight structural diagnostic categories; observed gap counts depend on the workspace), **Graph Explorer**, **Context Registry**, **Sources** (with immutable `SUPERSEDES` revision history inspection), **Repairs & Disputes** (with diff + downstream blast-radius previews), **Policy Simulator**, and **Activity** views backed live by Relate.
 
 | Workspace Overview | Interactive Graph Explorer & Blast Radius |
 | --- | --- |
@@ -166,25 +197,25 @@ Reval Studio ships pre-compiled inside `reval-engine` (no runtime Node.js requir
 | --- |
 | ![Reval Studio Policy Simulator](./assets/screenshots/studio-simulator.png) |
 
-*(A standalone static product website with an interactive client-side simulation is also included under [`apps/web/`](apps/web/).)*
+*(A standalone static product website with an interactive client-side simulation is hosted at [https://try-reval.vercel.app/](https://try-reval.vercel.app/) and maintained under [`apps/web/`](apps/web/).)*
 
 ## MCP Server & Sentinel
 
-### Sentinel file monitoring
+### Sentinel & Security Boundaries
 
-Ingest local files, reconcile workspace revisions, or run a standalone debounced watcher (`reval watch` excludes `.git`, `.venv`, `node_modules`, symlink escapes outside the workspace root, `.rl` database artifacts, `.env*`, keys/certificates, and `.revalignore` patterns):
+Ingest local files, reconcile workspace revisions, or run a debounced watcher (`reval watch` excludes `.git`, `.venv`, `node_modules`, symlink escapes outside workspace root, `.rl` database files, `.env*`, keys/certificates, and `.revalignore` patterns). Note that secret-path exclusions do **not** guarantee that ordinary Markdown or YAML files contain no sensitive strings, and optional AI extraction (`--ai` + `REVAL_ALLOW_EXTERNAL_LLM=1`, disabled by default) uses randomized prompt delimiters as defense-in-depth plus source-grounding and confidence caps (`<= 0.65`) without guaranteeing semantic correctness, human identity verification, or immunity to adversarial source text:
 
-```bash
-reval source-add my-spec ./docs/spec.md --db demo.rl
-reval sync --db demo.rl
-reval watch ./docs --db demo.rl
+```powershell
+.\.venv\Scripts\reval.exe source-add my-spec ./docs/spec.md --db demo.rl
+.\.venv\Scripts\reval.exe sync --db demo.rl
+.\.venv\Scripts\reval.exe watch ./docs --db demo.rl
 ```
 
 When connecting to an authenticated remote `reval serve` instance, pass `--api-token` or set `REVAL_API_TOKEN`.
 
 ### MCP stdio integration
 
-Reval exposes `context_health`, `retrieve_context`, `inspect_context`, `check_context`, `analyze_impact`, `coverage_assurance`, `list_candidates`, `preview_repair`, `remember_context`, `record_decision`, `report_change`, `request_revalidation`, `repair_context`, `resolve_dispute`, and `remediate_decision` over stdio (logging strictly to `stderr`, with no unrestricted Cypher execution tool):
+Reval registers **15 `@server.tool` endpoints** over stdio (`stderr` logging only, zero arbitrary Cypher execution): **8 read-only / inspection tools** (`context_health`, `retrieve_context`, `inspect_context`, `check_context`, `analyze_impact`, `coverage_assurance`, `list_candidates`, `preview_repair`) and **7 mutating tools** (`remember_context`, `record_decision`, `report_change`, `request_revalidation`, `repair_context`, `resolve_dispute`, `remediate_decision`) disabled when `--read-only` is passed:
 
 ```json
 {
@@ -197,44 +228,45 @@ Reval exposes `context_health`, `retrieve_context`, `inspect_context`, `check_co
 }
 ```
 
-Use `--read-only` to disable mutating MCP tools, `--standalone` to open the `.rl` file directly when no server is running, or let `reval mcp` auto-discover an active `reval serve` instance owning `data/reval.rl`. Ready-to-use dogfooding assistant configs (`mcp.json`, `gemini-settings.json`, `opencode.json`), protocol instructions, and live external Gemini CLI before/after-drift evaluation results live in [`examples/repo-dogfooding/AGENT_CONTEXT_PROTOCOL.md`](examples/repo-dogfooding/AGENT_CONTEXT_PROTOCOL.md) and [`examples/repo-dogfooding/AGENT_EVAL_REPORT.md`](examples/repo-dogfooding/AGENT_EVAL_REPORT.md).
+Use `--read-only` to enforce read-only MCP access, `--standalone` to open the `.rl` file directly when no server owns it, or let `reval mcp` bridge via sidecar discovery to an active `WorkspaceOwner` server. Assistant templates (`mcp.json`, `gemini-settings.json`, `opencode.json`), protocol notes, the corrected guided `--read-only` Gemini CLI rerun, and initial reference trace live in [`examples/repo-dogfooding/AGENT_CONTEXT_PROTOCOL.md`](examples/repo-dogfooding/AGENT_CONTEXT_PROTOCOL.md) and [`examples/repo-dogfooding/AGENT_EVAL_REPORT.md`](examples/repo-dogfooding/AGENT_EVAL_REPORT.md).
 
 ## Architecture & Benchmarks
 
-Detailed architecture notes live in [`docs/architecture/overview.md`](docs/architecture/overview.md).
+Detailed design notes live in [`docs/architecture/overview.md`](docs/architecture/overview.md).
 
-Run [`benchmarks/contextrotbench/run_benchmark.py`](benchmarks/contextrotbench/run_benchmark.py) across all 10 graph topologies and scale scenarios (`linear_chains`, `diamond_dependencies`, `cyclic_graphs`, `independent_supports`, `non_propagating_references`, `disputed_claims`, `missing_deleted_sources`, `incomplete_dependency_coverage`, `rapid_successive_changes`, and 50-source / 250-claim `large_graph_scale` on a persistent `.rl` file):
+Run [`benchmarks/contextrotbench/run_benchmark.py`](benchmarks/contextrotbench/run_benchmark.py) across all 10 scenarios (`large_graph_scale` tests 50 sources × 5 claims = 250 claims in `.rl` storage with 18 ground-truth affected claims across `lg_{0..5}_root`, `lg_{0..5}_d2`, and `lg_{0..5}_d4`):
 
-```bash
-python benchmarks/contextrotbench/run_benchmark.py --repeats 5
+```powershell
+.\.venv\Scripts\python.exe benchmarks\contextrotbench\run_benchmark.py --repeats 5
 ```
 
-Measured 5-repeat summary (deterministic local Relate evaluation; no external LLM extraction latency included):
+Canonical corrected 5-repeat measurements (isolated post-drift workspaces, deterministic consistency verified across all 5 repeats; preserves original [`v0.1.0.json`](benchmarks/contextrotbench/results/v0.1.0.json) untouched alongside [`v0.1.0-corrected.json`](benchmarks/contextrotbench/results/v0.1.0-corrected.json)):
 
-| Scenario (`claims`, `gt`) | Strategy | Flagged (`tp/fp/fn`) | Safe kept | Stale exposure | Precision / Recall | Context avail. | Median / p95 ms |
+| Scenario (`claims`, `gt`) | Strategy | Flagged (`tp/fp/fn`) | Safe returned (`preserved_safe`) | Stale exp. (`|ret&gt|/|ret|`) | Precision / Recall | Context avail. | Median / Max (`p95`) ms |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `linear_chains` (`16`, `3`) | `naive_retrieval` | `0` (`0/0/3`) | `13` | `0.1875` | `0.0000 / 0.0000` | `1.0000` | `2.29 / 3.23` |
-| `linear_chains` (`16`, `3`) | `full_refresh` | `16` (`3/13/0`) | `0` | `0.0000` | `0.1875 / 1.0000` | `0.0000` | `1.89 / 2.70` |
-| `linear_chains` (`16`, `3`) | `reval_selective` | `3` (`3/0/0`) | `13` | `0.0000` | `1.0000 / 1.0000` | `1.0000` | `21.61 / 24.93` |
-| `diamond_dependencies` (`6`, `4`) | `reval_selective` | `4` (`4/0/0`) | `2` | `0.0000` | `1.0000 / 1.0000` | `1.0000` | `26.33 / 28.16` |
-| `cyclic_graphs` (`4`, `3`) | `reval_selective` | `3` (`3/0/0`) | `1` | `0.0000` | `1.0000 / 1.0000` | `1.0000` | `24.28 / 35.36` |
-| `independent_supports` (`5`, `2`) | `reval_selective` | `2` (`2/0/0`) | `3` | `0.0000` | `1.0000 / 1.0000` | `1.0000` | `33.77 / 42.33` |
-| `non_propagating_references` (`4`, `2`) | `reval_selective` | `2` (`2/0/0`) | `2` | `0.0000` | `1.0000 / 1.0000` | `1.0000` | `14.35 / 17.73` |
-| `disputed_claims` (`3`, `2`) | `reval_selective` | `2` (`2/0/0`) | `1` | `0.0000` | `1.0000 / 1.0000` | `1.0000` | `9.56 / 10.42` |
-| `missing_deleted_sources` (`3`, `2`) | `reval_selective` | `2` (`2/0/0`) | `1` | `0.0000` | `1.0000 / 1.0000` | `1.0000` | `14.05 / 16.16` |
-| `incomplete_dependency_coverage` (`3`, `2`) | `reval_selective` | `1` (`1/0/1`) | `1` | `0.5000` | `1.0000 / 0.5000` | `1.0000` | `15.21 / 16.95` |
-| `rapid_successive_changes` (`3`, `2`) | `reval_selective` | `2` (`2/0/0`) | `1` | `0.0000` | `1.0000 / 1.0000` | `1.0000` | `25.03 / 28.30` |
-| `large_graph_scale` (`250`, `18`, `.rl`) | `naive_retrieval` | `0` (`0/0/18`) | `232` | `0.0720` | `0.0000 / 0.0000` | `1.0000` | `16.37 / 22.34` |
-| `large_graph_scale` (`250`, `18`, `.rl`) | `full_refresh` | `250` (`18/232/0`) | `0` | `0.0000` | `0.0720 / 1.0000` | `0.0000` | `12.28 / 17.10` |
-| `large_graph_scale` (`250`, `18`, `.rl`) | `reval_selective` | `18` (`18/0/0`) | `232` | `0.0000` | `1.0000 / 1.0000` | `1.0000` | `140.25 / 164.89` |
+| `linear_chains` (`16`, `3`) | `naive_retrieval` | `0` (`0/0/3`) | `13` | `0.1875` | `0.0000 / 0.0000` | `1.0000` | `1.89 / 3.72` |
+| `linear_chains` (`16`, `3`) | `full_refresh` | `16` (`3/13/0`) | `0` | `0.0000` | `0.1875 / 1.0000` | `0.0000` | `1.20 / 2.40` |
+| `linear_chains` (`16`, `3`) | `reval_selective` | `3` (`3/0/0`) | `13` | `0.0000` | `1.0000 / 1.0000` | `1.0000` | `13.68 / 41.88` |
+| `diamond_dependencies` (`6`, `4`) | `reval_selective` | `4` (`4/0/0`) | `2` | `0.0000` | `1.0000 / 1.0000` | `1.0000` | `25.58 / 29.77` |
+| `cyclic_graphs` (`4`, `3`) | `reval_selective` | `3` (`3/0/0`) | `1` | `0.0000` | `1.0000 / 1.0000` | `1.0000` | `18.97 / 22.77` |
+| `independent_supports` (`5`, `2`) | `reval_selective` | `2` (`2/0/0`) | `3` | `0.0000` | `1.0000 / 1.0000` | `1.0000` | `21.05 / 22.38` |
+| `non_propagating_references` (`4`, `2`) | `reval_selective` | `2` (`2/0/0`) | `2` | `0.0000` | `1.0000 / 1.0000` | `1.0000` | `14.38 / 15.02` |
+| `disputed_claims` (`3`, `2`) | `naive_retrieval` | `0` (`0/0/2`) | `1` | `0.6667` | `0.0000 / 0.0000` | `1.0000` | `1.43 / 1.56` |
+| `disputed_claims` (`3`, `2`) | `reval_selective` | `2` (`2/0/0`) | `1` | `0.0000` | `1.0000 / 1.0000` | `1.0000` | `11.46 / 13.26` |
+| `missing_deleted_sources` (`3`, `2`) | `reval_selective` | `2` (`2/0/0`) | `1` | `0.0000` | `1.0000 / 1.0000` | `1.0000` | `12.71 / 15.08` |
+| `incomplete_dependency_coverage` (`3`, `2`) | `reval_selective` | `1` (`1/0/1`) | `1` | `0.5000` | `1.0000 / 0.5000` | `1.0000` | `12.21 / 13.30` |
+| `rapid_successive_changes` (`3`, `2`) | `reval_selective` | `2` (`2/0/0`) | `1` | `0.0000` | `1.0000 / 1.0000` | `1.0000` | `24.13 / 27.88` |
+| `large_graph_scale` (`250`, `18`, `.rl`) | `naive_retrieval` | `0` (`0/0/18`) | `232` | `0.0720` | `0.0000 / 0.0000` | `1.0000` | `28.62 / 29.17` |
+| `large_graph_scale` (`250`, `18`, `.rl`) | `full_refresh` | `250` (`18/232/0`) | `0` | `0.0000` | `0.0720 / 1.0000` | `0.0000` | `21.80 / 24.65` |
+| `large_graph_scale` (`250`, `18`, `.rl`) | `reval_selective` | `18` (`18/0/0`) | `232` | `0.0000` | `1.0000 / 1.0000` | `1.0000` | `217.76 / 222.77` |
 
-Full machine-readable measurements (`relate-db==1.5.0`, Windows 11, Python 3.12.10, `repeats=5`) and complete timing/ground-truth methodology live at [`benchmarks/contextrotbench/results/v0.1.0.json`](benchmarks/contextrotbench/results/v0.1.0.json) and [`benchmarks/contextrotbench/METHODOLOGY.md`](benchmarks/contextrotbench/METHODOLOGY.md). Controlled `cProfile` statement instrumentation on `large_graph_scale` (separate from un-instrumented trial timings above) measured a Cypher optimization reduction from `199.03 ms` (`171` statements) to `145.46 ms` (`127` statements).
+Complete timing boundaries, distinct workload disclosures, denominator formulas, `p95 = max of 5 samples` caveat, and per-trial millisecond arrays live in [`benchmarks/contextrotbench/results/v0.1.0-corrected.json`](benchmarks/contextrotbench/results/v0.1.0-corrected.json) and [`benchmarks/contextrotbench/METHODOLOGY.md`](benchmarks/contextrotbench/METHODOLOGY.md). Notice full refresh flags `232` unaffected claims for unnecessary review without performing full re-extraction/repair; Reval demonstrates **92.8% review-scope reduction** (`18` flagged vs `250`), not lower microbenchmark execution time against an unfiltered scan.
 
 ### Known limitations
 
-- **Explicit dependency registration:** Selective propagation depends on registered `DEPENDS_ON` edges and optional `Evidence.section_hint` anchors. As shown in `incomplete_dependency_coverage` above (`0.5000` recall), unmodeled real-world dependencies produce false negatives; run `reval assurance` (`incomplete_dependency_coverage` links directly to `orphaned_context` diagnostics in the benchmark output) to surface missing structural coverage before relying on strict results.
-- **Synthetic benchmark scope:** `ContextRotBench` measures deterministic local Relate graph traversal and strict retrieval gating; automated LLM extraction or network API latencies are not included.
-- **Single-writer local model:** Each `.rl` workspace is owned by one `WorkspaceOwner` process (`workers=1`); `reval serve` binds `127.0.0.1` by default and refuses remote binding without `--allow-remote` and an explicit `--api-token` / `REVAL_API_TOKEN`.
+- **Unmodeled dependency blind spots:** Selective propagation requires explicit `DEPENDS_ON` relationships. In `incomplete_dependency_coverage` (`0.5000` recall), omitting a dependency edge misses invalidation; `reval assurance` flags observable `orphaned_context` signs but cannot guarantee discovery of unmodeled real-world coupling.
+- **Deterministic core scope:** Benchmarks measure local deterministic Relate execution without remote LLM latency.
+- **Single-writer local model:** `WorkspaceOwner (Dedicated Database Owner Thread)` serializes writes on one process per `.rl` store (`workers=1`); `reval serve` binds `127.0.0.1` by default and refuses remote binding without `--allow-remote` and `--api-token` / `REVAL_API_TOKEN`.
 
 ## Where the data lives
 

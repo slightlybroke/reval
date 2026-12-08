@@ -401,7 +401,7 @@ export function DriftSimulation() {
               </span>
             </div>
             <h2 id="simulation-heading" className="section-title mt-3 font-semibold text-[#EDF7F1]">
-              Watch drift propagate, block safely, repair selectively, and govern executed decisions.
+              One source changes. See everything it affects.
             </h2>
           </div>
 

@@ -1,7 +1,9 @@
 import { ArrowUpRight, Github, Terminal } from "lucide-react";
 
+const LIVE_SITE_URL = "https://try-reval.vercel.app/";
 const GITHUB_REPO = "https://github.com/slightlybroke/reval";
 const GITHUB_VISION = "https://github.com/slightlybroke/reval/blob/main/docs/product/vision.md";
+const GITHUB_RELEASES = "https://github.com/slightlybroke/reval/blob/main/docs/releases/v0.1.0.md";
 const GITHUB_LICENSE = "https://github.com/slightlybroke/reval/blob/main/LICENSE";
 
 export function FooterSection() {
@@ -60,12 +62,26 @@ export function FooterSection() {
 
           <nav aria-label="Footer links" className="flex flex-wrap items-center gap-5">
             <a
+              href={LIVE_SITE_URL}
+              className="transition hover:text-[#55E6A5]"
+            >
+              try-reval.vercel.app
+            </a>
+            <a
               href={GITHUB_REPO}
               target="_blank"
               rel="noreferrer"
               className="transition hover:text-[#55E6A5]"
             >
               GitHub Repository
+            </a>
+            <a
+              href={GITHUB_RELEASES}
+              target="_blank"
+              rel="noreferrer"
+              className="transition hover:text-[#55E6A5]"
+            >
+              Release Notes
             </a>
             <a
               href={GITHUB_VISION}

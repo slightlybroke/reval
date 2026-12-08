@@ -17,10 +17,11 @@ export function ArchitectureSection() {
             Single-file Relate graph at the center. Deterministic interfaces on every side.
           </h2>
           <p className="prose-measure mt-3 text-sm leading-relaxed text-[#A5BBAE] sm:text-base">
-            All state lives in one portable <code className="font-mono text-[#EDF7F1]">.rl</code>{" "}
-            Relate graph database governed locally by <code className="font-mono text-[#EDF7F1]">WorkspaceOwner</code>.
-            Every client—CLI, Python SDK, FastAPI REST, compiled Studio, and read-only MCP tools—reads
-            and coordinates through the same integrity core.
+            Relate provides the persistent <code className="font-mono text-[#EDF7F1]">.rl</code> graph
+            representation and parameterized Cypher storage for sources, revisions, evidence, claims,
+            dependencies, decisions, and repair tasks. Reval layers a dedicated single-owner thread (
+            <code className="font-mono text-[#EDF7F1]">WorkspaceOwner</code>) and deterministic
+            integrity engine on top—serving standalone sessions or active HTTP/sidecar IPC clients.
           </p>
         </div>
 
@@ -30,7 +31,7 @@ export function ArchitectureSection() {
             viewBox="0 0 920 340"
             className="h-auto w-full"
             role="img"
-            aria-label="Reval architecture centering Relate embedded .rl graph, WorkspaceOwner single-owner IPC, Sentinel watcher, Deterministic Integrity Core, and 5 Developer Interfaces"
+            aria-label="Reval architecture showing WorkspaceOwner dedicated owner thread, Integrity Engine, Relate embedded .rl storage, Sentinel watcher, and 5 Developer Interfaces"
           >
             <defs>
               <marker id="arch-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
@@ -50,7 +51,7 @@ export function ArchitectureSection() {
               Markdown, YAML, JSON, TOML
             </text>
             <text x="36" y="102" fill="#A5BBAE" fontSize="10.5" fontFamily="JetBrains Mono, monospace">
-              symlink-safe · secrets excluded
+              symlink-safe · path exclusions
             </text>
 
             <rect x="20" y="196" width="228" height="106" rx="12" fill="#111C18" stroke="#1E352D" />
@@ -64,80 +65,80 @@ export function ArchitectureSection() {
               section SHA-256 diffing
             </text>
             <text x="36" y="282" fill="#A5BBAE" fontSize="10.5" fontFamily="JetBrains Mono, monospace">
-              optional AI opt-in gated
+              optional AI defense-in-depth
             </text>
 
             <line x1="134" y1="124" x2="134" y2="188" stroke="#55E6A5" strokeWidth="1.6" markerEnd="url(#arch-arrow-mint)" />
 
-            {/* Center Column: WorkspaceOwner + Relate (.rl) */}
-            <rect x="312" y="28" width="300" height="284" rx="16" fill="#0E1815" stroke="#2E5245" strokeWidth="1.5" />
+            {/* Center Column: WorkspaceOwner + Integrity Engine + Relate (.rl) */}
+            <rect x="304" y="28" width="316" height="284" rx="16" fill="#0E1815" stroke="#2E5245" strokeWidth="1.5" />
             <text x="462" y="54" textAnchor="middle" fill="#55E6A5" fontSize="11" fontFamily="JetBrains Mono, monospace">
-              LOCAL SINGLE-OWNER CONTROL PLANE
+              SINGLE-OWNER RUNTIME BOUNDARY
             </text>
 
             {/* WorkspaceOwner box */}
-            <rect x="332" y="70" width="260" height="52" rx="10" fill="#16251F" stroke="#55E6A5" strokeWidth="1.3" />
-            <text x="462" y="92" textAnchor="middle" fill="#EDF7F1" fontSize="12.5" fontWeight="600" fontFamily="JetBrains Mono, monospace">
-              WorkspaceOwner (Local IPC Lock)
+            <rect x="320" y="70" width="284" height="54" rx="10" fill="#16251F" stroke="#55E6A5" strokeWidth="1.3" />
+            <text x="462" y="92" textAnchor="middle" fill="#EDF7F1" fontSize="11.5" fontWeight="600" fontFamily="JetBrains Mono, monospace">
+              WorkspaceOwner (Dedicated Owner Thread)
             </text>
-            <text x="462" y="109" textAnchor="middle" fill="#A5BBAE" fontSize="10" fontFamily="JetBrains Mono, monospace">
-              coordinates concurrent writers cleanly
-            </text>
-
-            {/* Relate Core box */}
-            <rect x="332" y="138" width="260" height="86" rx="10" fill="#111C18" stroke="#55E6A5" strokeWidth="1.8" />
-            <text x="462" y="162" textAnchor="middle" fill="#55E6A5" fontSize="11" fontFamily="JetBrains Mono, monospace">
-              RELATE BY NEO4J (.rl FILE)
-            </text>
-            <text x="462" y="183" textAnchor="middle" fill="#EDF7F1" fontSize="13.5" fontWeight="700" fontFamily="Geist, sans-serif">
-              Embedded Graph Engine
-            </text>
-            <text x="462" y="204" textAnchor="middle" fill="#A5BBAE" fontSize="10" fontFamily="JetBrains Mono, monospace">
-              $param Cypher · HAS_REVISION · SUPERSEDES
+            <text x="462" y="110" textAnchor="middle" fill="#A5BBAE" fontSize="9.5" fontFamily="JetBrains Mono, monospace">
+              serializes queue · standalone or HTTP IPC bridge
             </text>
 
             {/* Deterministic Policy & Engine box */}
-            <rect x="332" y="238" width="260" height="56" rx="10" fill="#16251F" stroke="#2E5245" />
-            <text x="462" y="261" textAnchor="middle" fill="#EDF7F1" fontSize="12" fontWeight="600" fontFamily="JetBrains Mono, monospace">
+            <rect x="320" y="138" width="284" height="62" rx="10" fill="#16251F" stroke="#2E5245" />
+            <text x="462" y="162" textAnchor="middle" fill="#EDF7F1" fontSize="12" fontWeight="600" fontFamily="JetBrains Mono, monospace">
               Deterministic Integrity Engine
             </text>
-            <text x="462" y="279" textAnchor="middle" fill="#A5BBAE" fontSize="10" fontFamily="JetBrains Mono, monospace">
+            <text x="462" y="182" textAnchor="middle" fill="#A5BBAE" fontSize="10" fontFamily="JetBrains Mono, monospace">
               BFS Impact · Policy · Repair · Assurance
             </text>
 
-            <line x1="248" y1="248" x2="324" y2="182" stroke="#55E6A5" strokeWidth="1.7" markerEnd="url(#arch-arrow-mint)" />
-
-            {/* Right Column: Interfaces */}
-            <rect x="692" y="34" width="208" height="46" rx="10" fill="#111C18" stroke="#1E352D" />
-            <text x="710" y="61" fill="#EDF7F1" fontSize="12" fontFamily="JetBrains Mono, monospace">
-              reval CLI (Typer)
+            {/* Relate Core box */}
+            <rect x="320" y="214" width="284" height="82" rx="10" fill="#111C18" stroke="#55E6A5" strokeWidth="1.8" />
+            <text x="462" y="238" textAnchor="middle" fill="#55E6A5" fontSize="11" fontFamily="JetBrains Mono, monospace">
+              RELATE BY NEO4J (.rl FILE)
+            </text>
+            <text x="462" y="259" textAnchor="middle" fill="#EDF7F1" fontSize="13.5" fontWeight="700" fontFamily="Geist, sans-serif">
+              Embedded Graph Representation
+            </text>
+            <text x="462" y="279" textAnchor="middle" fill="#A5BBAE" fontSize="10" fontFamily="JetBrains Mono, monospace">
+              $param Cypher · HAS_REVISION · SUPERSEDES
             </text>
 
-            <rect x="692" y="92" width="208" height="46" rx="10" fill="#111C18" stroke="#1E352D" />
-            <text x="710" y="119" fill="#EDF7F1" fontSize="12" fontFamily="JetBrains Mono, monospace">
+            <line x1="248" y1="248" x2="314" y2="104" stroke="#55E6A5" strokeWidth="1.7" markerEnd="url(#arch-arrow-mint)" />
+
+            {/* Right Column: Interfaces routed via Engine / Owner boundary */}
+            <rect x="688" y="34" width="214" height="46" rx="10" fill="#111C18" stroke="#1E352D" />
+            <text x="706" y="61" fill="#EDF7F1" fontSize="12" fontFamily="JetBrains Mono, monospace">
+              reval CLI (Python)
+            </text>
+
+            <rect x="688" y="92" width="214" height="46" rx="10" fill="#111C18" stroke="#1E352D" />
+            <text x="706" y="119" fill="#EDF7F1" fontSize="12" fontFamily="JetBrains Mono, monospace">
               Python SDK (Reval)
             </text>
 
-            <rect x="692" y="150" width="208" height="46" rx="10" fill="#111C18" stroke="#1E352D" />
-            <text x="710" y="177" fill="#EDF7F1" fontSize="12" fontFamily="JetBrains Mono, monospace">
+            <rect x="688" y="150" width="214" height="46" rx="10" fill="#111C18" stroke="#1E352D" />
+            <text x="706" y="177" fill="#EDF7F1" fontSize="12" fontFamily="JetBrains Mono, monospace">
               FastAPI REST + Studio
             </text>
 
-            <rect x="692" y="208" width="208" height="46" rx="10" fill="#111C18" stroke="#55E6A5" strokeOpacity="0.65" />
-            <text x="710" y="235" fill="#55E6A5" fontSize="12" fontFamily="JetBrains Mono, monospace">
-              MCP Server (read-only)
+            <rect x="688" y="208" width="214" height="46" rx="10" fill="#111C18" stroke="#55E6A5" strokeOpacity="0.65" />
+            <text x="706" y="235" fill="#55E6A5" fontSize="11.5" fontFamily="JetBrains Mono, monospace">
+              MCP (15 tools · --read-only)
             </text>
 
-            <rect x="692" y="266" width="208" height="46" rx="10" fill="#111C18" stroke="#1E352D" />
-            <text x="710" y="293" fill="#EDF7F1" fontSize="12" fontFamily="JetBrains Mono, monospace">
+            <rect x="688" y="266" width="214" height="46" rx="10" fill="#111C18" stroke="#1E352D" />
+            <text x="706" y="293" fill="#EDF7F1" fontSize="12" fontFamily="JetBrains Mono, monospace">
               Bitemporal Audit View
             </text>
 
-            <line x1="590" y1="180" x2="684" y2="57" stroke="#466859" strokeWidth="1.4" markerEnd="url(#arch-arrow)" />
-            <line x1="590" y1="180" x2="684" y2="115" stroke="#466859" strokeWidth="1.4" markerEnd="url(#arch-arrow)" />
-            <line x1="590" y1="180" x2="684" y2="173" stroke="#55E6A5" strokeWidth="1.6" markerEnd="url(#arch-arrow-mint)" />
-            <line x1="590" y1="180" x2="684" y2="231" stroke="#55E6A5" strokeWidth="1.6" markerEnd="url(#arch-arrow-mint)" />
-            <line x1="590" y1="265" x2="684" y2="289" stroke="#466859" strokeWidth="1.4" markerEnd="url(#arch-arrow)" />
+            <line x1="604" y1="168" x2="682" y2="57" stroke="#466859" strokeWidth="1.4" markerEnd="url(#arch-arrow)" />
+            <line x1="604" y1="168" x2="682" y2="115" stroke="#466859" strokeWidth="1.4" markerEnd="url(#arch-arrow)" />
+            <line x1="604" y1="168" x2="682" y2="173" stroke="#55E6A5" strokeWidth="1.6" markerEnd="url(#arch-arrow-mint)" />
+            <line x1="604" y1="168" x2="682" y2="231" stroke="#55E6A5" strokeWidth="1.6" markerEnd="url(#arch-arrow-mint)" />
+            <line x1="604" y1="168" x2="682" y2="289" stroke="#466859" strokeWidth="1.4" markerEnd="url(#arch-arrow)" />
           </svg>
         </div>
 
@@ -156,11 +157,12 @@ export function ArchitectureSection() {
           <div className="rounded-xl border border-[#1E352D] bg-[#111C18] p-4">
             <div className="flex items-center gap-2 text-sm font-semibold text-[#EDF7F1]">
               <Lock className="size-4 text-[#55E6A5]" aria-hidden="true" />
-              Safe Read-Only MCP + Token Auth
+              Optional Read-Only MCP + Token Auth
             </div>
             <p className="mt-2 text-xs leading-relaxed text-[#A5BBAE]">
-              Agent MCP sessions default strictly read-only. Mutating FastAPI routes enforce bearer
-              authentication when <code className="font-mono text-[#EDF7F1]">REVAL_API_TOKEN</code> is configured.
+              MCP registers 15 tools (8 read-only plus 7 mutating gated when{" "}
+              <code className="font-mono text-[#EDF7F1]">--read-only</code> is passed). Mutating HTTP
+              routes verify bearer tokens when <code className="font-mono text-[#EDF7F1]">REVAL_API_TOKEN</code> is set.
             </p>
           </div>
           <div className="rounded-xl border border-[#1E352D] bg-[#111C18] p-4">
@@ -183,7 +185,7 @@ export function ArchitectureSection() {
                 Reval Assurance · Diagnostic Completeness
               </span>
               <h3 className="mt-1 text-lg font-semibold text-[#EDF7F1]">
-                8 Structural Blind Spots Surfaced Explicitly
+                Eight Diagnostic Categories Surfaced Explicitly
               </h3>
             </div>
             <span className="font-mono text-xs text-[#A5BBAE]">
@@ -191,8 +193,9 @@ export function ArchitectureSection() {
             </span>
           </div>
           <p className="mt-2 text-xs leading-relaxed text-[#A5BBAE] sm:text-sm">
-            Because a graph can only traverse modeled dependencies, Assurance surfaces unlinked or
-            under-anchored claims rather than assuming coverage is complete.
+            Because a graph can only traverse modeled dependencies, Assurance surfaces observable signs
+            across eight structural categories (counts vary by workspace) rather than assuming discovery
+            of hidden real-world coupling.
           </p>
 
           <div className="reval-table-wrap mt-4 rounded-xl border border-[#1E352D] bg-[#070D0B]">

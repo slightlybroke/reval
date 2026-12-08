@@ -20,10 +20,9 @@ export function HeroSection() {
             </h1>
 
             <p className="prose-measure mt-5 text-base leading-relaxed text-[#A5BBAE] sm:text-lg">
-              <strong className="font-semibold text-[#EDF7F1]">Reval</strong> is an open-source,
-              local-first, graph-native context integrity platform for AI agents powered by Relate by
-              Neo4j. Remembering a fact does not mean it remains applicable—detect stale knowledge,
-              trace downstream consequences, enforce retrieval policies, and repair what matters.
+              <strong className="font-semibold text-[#EDF7F1]">Reval</strong> keeps AI agents aligned
+              with changing reality. Detect stale knowledge, trace downstream dependencies, block
+              outdated context, and repair what matters. Open source. Local first. Powered by Relate.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3.5">

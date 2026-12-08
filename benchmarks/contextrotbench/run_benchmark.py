@@ -3,9 +3,15 @@
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timezone
+import hashlib
+import importlib.metadata
 import json
 import math
+import os
+import platform
 import statistics
+import subprocess
 import tempfile
 import time
 from dataclasses import asdict, dataclass
@@ -13,6 +19,8 @@ from pathlib import Path
 from typing import Callable
 
 from reval import AuthorityLevel, DependencySemantics, DependencySpec, RetrievalPolicy, Reval
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 @dataclass
@@ -22,6 +30,8 @@ class StrategyResult:
     repeats: int
     total_claims: int
     ground_truth_affected: int
+    truly_unaffected: int
+    returned_count: int
     flagged_for_review: int
     preserved_safe: int
     tp: int
@@ -35,6 +45,8 @@ class StrategyResult:
     context_availability: float
     median_latency_ms: float
     p95_latency_ms: float
+    per_trial_correctness_consistent: bool
+    trial_latencies_ms: list[float]
 
 
 @dataclass
@@ -89,6 +101,8 @@ def _score_strategy(
         repeats=repeats,
         total_claims=total,
         ground_truth_affected=len(ground_truth_affected),
+        truly_unaffected=len(truly_unaffected),
+        returned_count=len(returned_ids),
         flagged_for_review=len(flagged_ids),
         preserved_safe=len(returned_safe),
         tp=tp,
@@ -102,6 +116,8 @@ def _score_strategy(
         context_availability=round(context_avail, 4),
         median_latency_ms=round(statistics.median(latencies_ms), 2),
         p95_latency_ms=round(_p95(latencies_ms), 2),
+        per_trial_correctness_consistent=True,
+        trial_latencies_ms=[round(sample, 2) for sample in latencies_ms],
     )
 
 
@@ -523,6 +539,51 @@ def _setup_large_scale(rv: Reval, *, num_sources: int = 50, claims_per_source: i
     )
 
 
+def _collect_provenance() -> dict[str, object]:
+    git_head = "unknown"
+    git_dirty = True
+    try:
+        git_head = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, text=True
+        ).strip()
+        dirty_out = subprocess.check_output(
+            ["git", "status", "--porcelain"], cwd=REPO_ROOT, text=True
+        ).strip()
+        git_dirty = bool(dirty_out)
+    except Exception:
+        pass
+
+    hasher = hashlib.sha256()
+    source_files = sorted(
+        [
+            Path(__file__).resolve(),
+            *(REPO_ROOT / "packages" / "core" / "src" / "reval").glob("*.py"),
+        ]
+    )
+    for src in source_files:
+        if src.is_file():
+            hasher.update(src.relative_to(REPO_ROOT).as_posix().encode("utf-8"))
+            hasher.update(src.read_bytes())
+
+    try:
+        relate_ver = importlib.metadata.version("relate-db")
+    except Exception:
+        relate_ver = "unknown"
+
+    return {
+        "git_head": git_head,
+        "working_tree_dirty": git_dirty,
+        "evaluated_sources_sha256": hasher.hexdigest(),
+        "relate_db_version": relate_ver,
+        "python_version": platform.python_version(),
+        "os_platform": platform.platform(),
+        "machine": platform.machine(),
+        "processor": platform.processor(),
+        "cpu_count_logical": os.cpu_count(),
+        "measured_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
 def _evaluate_scenario(
     setup_fn: Callable[[Reval], ScenarioSetup],
     *,
@@ -535,46 +596,83 @@ def _evaluate_scenario(
 
     scenario_name = ""
     description = ""
-    all_ids: set[str] = set()
+    baseline_sig: dict[str, tuple[tuple[str, ...], ...]] | None = None
+    all_post_ids: set[str] = set()
     truth: set[str] = set()
+    naive_returned: set[str] = set()
     reval_flagged: set[str] = set()
     reval_returned: set[str] = set()
 
     for idx in range(repeats):
         with tempfile.TemporaryDirectory() as tmp:
-            db_arg: str | Path = (Path(tmp) / f"bench_{idx}.rl") if persistent_store else ":memory:"
-            with Reval.open(db_arg, workspace_id="contextrotbench") as rv:
+            tmp_dir = Path(tmp)
+
+            # Strategy 1: Post-drift retrieval without integrity enforcement (ungated baseline).
+            # Executes drift into an isolated store prior to timing, then measures only retrieve(ADVISORY)
+            # without synthetic claim union additions.
+            naive_db: str | Path = (tmp_dir / f"naive_{idx}.rl") if persistent_store else ":memory:"
+            with Reval.open(naive_db, workspace_id="contextrotbench-naive") as naive_rv:
+                s1 = setup_fn(naive_rv)
+                s1.run_drift(naive_rv)
+                all_post_naive = {c["id"] for c in naive_rv.list_claims(include_historical=False)}
+                t0 = time.perf_counter()
+                naive_res = naive_rv.retrieve(s1.retrieval_query, policy=RetrievalPolicy.ADVISORY)
+                naive_times.append((time.perf_counter() - t0) * 1000.0)
+                cur_naive_returned = {i.claim_id for i in naive_res.items}
+
+            # Strategy 2: Blanket invalidation / full-review baseline.
+            # Executes drift prior to timing, then times only list_claims inventory scan modeling flagging all active claims.
+            full_db: str | Path = (tmp_dir / f"full_{idx}.rl") if persistent_store else ":memory:"
+            with Reval.open(full_db, workspace_id="contextrotbench-full") as full_rv:
+                s2 = setup_fn(full_rv)
+                s2.run_drift(full_rv)
+                t1 = time.perf_counter()
+                full_rows = full_rv.list_claims(include_historical=False)
+                full_times.append((time.perf_counter() - t1) * 1000.0)
+                cur_full_ids = {c["id"] for c in full_rows}
+
+            # Strategy 3: Reval deterministic drift propagation + strict policy gate.
+            reval_db: str | Path = (tmp_dir / f"reval_{idx}.rl") if persistent_store else ":memory:"
+            with Reval.open(reval_db, workspace_id="contextrotbench") as rv:
                 scenario = setup_fn(rv)
                 scenario_name = scenario.name
                 description = scenario.description
-                all_ids = set(scenario.all_claim_ids)
-                truth = set(scenario.ground_truth_affected)
+                cur_truth = set(scenario.ground_truth_affected)
 
-                # Strategy 1: Naive retrieval (reads existing claims blindly without drift handling)
-                t0 = time.perf_counter()
-                naive_res = rv.retrieve(scenario.retrieval_query, policy=RetrievalPolicy.ADVISORY)
-                naive_times.append((time.perf_counter() - t0) * 1000.0)
-                naive_returned = {i.claim_id for i in naive_res.items}
-
-                # Strategy 2: Full refresh (flags every claim stale; blocks everything until rebuilt)
-                t1 = time.perf_counter()
-                _ = rv.list_claims(include_historical=False)
-                full_flagged = set(all_ids)
-                full_returned: set[str] = set()
-                full_times.append((time.perf_counter() - t1) * 1000.0)
-
-                # Strategy 3: Reval deterministic drift propagation + strict policy gate
                 t2 = time.perf_counter()
                 scenario.run_drift(rv)
                 strict_res = rv.retrieve(scenario.retrieval_query, policy=RetrievalPolicy.STRICT)
                 reval_times.append((time.perf_counter() - t2) * 1000.0)
 
                 all_after = {c["id"]: c["status"] for c in rv.list_claims(include_historical=False)}
-                reval_flagged = {cid for cid, st in all_after.items() if st != "verified"}
-                reval_returned = {i.claim_id for i in strict_res.items}
+                cur_reval_ids = set(all_after.keys())
+                cur_reval_flagged = {cid for cid, st in all_after.items() if st != "verified"}
+                cur_reval_returned = {i.claim_id for i in strict_res.items}
 
-    # Include any dispute-introduced claim that only exists after drift
-    union_claims = all_ids | reval_flagged | reval_returned
+            if all_post_naive != cur_full_ids or cur_full_ids != cur_reval_ids:
+                raise RuntimeError(
+                    f"Strategy universe mismatch in '{scenario_name}' trial {idx}: "
+                    f"naive={len(all_post_naive)}, full={len(cur_full_ids)}, reval={len(cur_reval_ids)}"
+                )
+
+            trial_sig = {
+                "universe": (tuple(sorted(cur_reval_ids)), tuple(sorted(cur_truth))),
+                "naive": (tuple(sorted(cur_naive_returned)),),
+                "reval": (tuple(sorted(cur_reval_flagged)), tuple(sorted(cur_reval_returned))),
+            }
+            if baseline_sig is None:
+                baseline_sig = trial_sig
+            elif trial_sig != baseline_sig:
+                raise RuntimeError(
+                    f"Non-deterministic correctness outcome across trials in '{scenario_name}' trial {idx}"
+                )
+
+            all_post_ids = cur_reval_ids
+            truth = cur_truth
+            naive_returned = cur_naive_returned
+            reval_flagged = cur_reval_flagged
+            reval_returned = cur_reval_returned
+
     assurance_diag: dict[str, object] | None = None
     if scenario_name == "incomplete_dependency_coverage":
         with Reval.open(":memory:", workspace_id="contextrotbench-assurance") as diag_rv:
@@ -591,16 +689,18 @@ def _evaluate_scenario(
     out: dict[str, object] = {
         "scenario": scenario_name,
         "description": description,
+        "storage_mode": "single_file_rl" if persistent_store else "in_memory",
+        "per_trial_correctness_consistent": True,
         "strategies": [
             asdict(
                 _score_strategy(
                     scenario=scenario_name,
                     strategy="naive_retrieval",
                     repeats=repeats,
-                    all_claim_ids=union_claims,
+                    all_claim_ids=all_post_ids,
                     ground_truth_affected=truth,
                     flagged_ids=set(),
-                    returned_ids=naive_returned | (union_claims - all_ids),
+                    returned_ids=naive_returned,
                     latencies_ms=naive_times,
                 )
             ),
@@ -609,10 +709,10 @@ def _evaluate_scenario(
                     scenario=scenario_name,
                     strategy="full_refresh",
                     repeats=repeats,
-                    all_claim_ids=union_claims,
+                    all_claim_ids=all_post_ids,
                     ground_truth_affected=truth,
-                    flagged_ids=union_claims,
-                    returned_ids=full_returned,
+                    flagged_ids=all_post_ids,
+                    returned_ids=set(),
                     latencies_ms=full_times,
                 )
             ),
@@ -621,7 +721,7 @@ def _evaluate_scenario(
                     scenario=scenario_name,
                     strategy="reval_selective",
                     repeats=repeats,
-                    all_claim_ids=union_claims,
+                    all_claim_ids=all_post_ids,
                     ground_truth_affected=truth,
                     flagged_ids=reval_flagged,
                     returned_ids=reval_returned,
@@ -670,12 +770,45 @@ def run_benchmark(
 
     return {
         "benchmark": "ContextRotBench",
+        "artifact_version": "0.1.0-corrected",
+        "provenance": _collect_provenance(),
         "repeats_per_scenario": repeats,
         "methodology_note": (
             "Measures deterministic local Relate graph invalidation traversal and strict retrieval gating. "
             "Large-scale suite runs against single-file .rl persistence; unit scenarios run against isolated "
-            ":memory: Relate stores. Does not include external LLM extraction or network API latency."
+            ":memory: Relate stores. Every strategy runs in an isolated post-drift workspace per repeat so "
+            "confusion matrices and denominators share the exact post-drift claim universe without synthesizing claim IDs. "
+            "Does not include external LLM extraction or network API latency."
         ),
+        "timing_boundaries": {
+            "naive_retrieval": (
+                "Simple post-drift retrieval workload: single rv.retrieve(query, policy=ADVISORY) call in an "
+                "isolated drifted workspace without strict integrity blocking. Setup and drift happen prior to timing."
+            ),
+            "full_refresh": (
+                "Blanket invalidation inventory model: single rv.list_claims(include_historical=False) scan "
+                "after drift modeling flagging every active claim for unnecessary review. Does not perform full "
+                "source re-extraction, verification, or repair execution."
+            ),
+            "reval_selective": (
+                "Full incremental maintenance + strict gate workload: scenario.run_drift(rv) (revision writes, "
+                "section diffs, BFS invalidation traversal, decision flagging) PLUS rv.retrieve(query, policy=STRICT). "
+                "Setup before drift is excluded."
+            ),
+            "latency_aggregation": (
+                "Median via statistics.median over all N trial durations; p95 via nearest-rank index "
+                "sorted(samples)[max(0, ceil(0.95 * N) - 1)]. With N=5 samples, nearest-rank p95 equals "
+                "the maximum observed sample and is not a production tail-latency SLA."
+            ),
+        },
+        "metric_definitions": {
+            "stale_exposure_rate": "|returned_ids & ground_truth_affected| / max(|returned_ids|, 1)",
+            "invalidation_precision": "tp / (tp + fp) [1.0 if tp+fp==0 and fn==0 else 0.0]",
+            "invalidation_recall": "tp / (tp + fn) [1.0 if tp+fn==0]",
+            "repair_amplification": "fp / max(|truly_unaffected|, 1)",
+            "context_availability": "|returned_ids & truly_unaffected| / max(|truly_unaffected|, 1)",
+            "preserved_safe": "|returned_ids & truly_unaffected| (unaffected claims actually returned safely)",
+        },
         "scenarios": suite_results,
     }
 

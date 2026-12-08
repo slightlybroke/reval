@@ -344,6 +344,19 @@ export function App() {
 
   const staleClaims = useMemo(() => claims.filter((c) => c.status === "stale"), [claims]);
   const disputedClaims = useMemo(() => claims.filter((c) => c.status === "disputed"), [claims]);
+
+  useEffect(() => {
+    if (route === "graph" && !inspection && !inspectLoading && !inspectError && claims.length > 0) {
+      const preferred =
+        staleClaims.find((c) => c.id === "ctx_token_validation") ??
+        staleClaims[0] ??
+        disputedClaims[0] ??
+        claims[0];
+      if (preferred) {
+        void handleInspect(preferred.id);
+      }
+    }
+  }, [route, inspection, inspectLoading, inspectError, claims, staleClaims, disputedClaims, handleInspect]);
   const flaggedDecisions = useMemo(
     () => decisions.filter((d) => d.integrity_status === "needs_review" || d.integrity_status === "remediation_required"),
     [decisions]
@@ -1132,7 +1145,7 @@ export function App() {
                               onClick={() => openDisputeModal(c)}
                               className="mt-3 rounded-md border border-[#6F4E22] bg-[#2C2112] px-3 py-1 font-mono text-[11px] font-medium text-[#FFB66C] hover:bg-[#3A2B17]"
                             >
-                              Accept as Winner
+                              Review Resolution
                             </button>
                           </div>
                         ))

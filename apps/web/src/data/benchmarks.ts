@@ -1,4 +1,4 @@
-import rawArtifact from "./benchmark-v0.1.0.json";
+import rawArtifact from "./benchmark-v0.1.0-corrected.json";
 
 export interface StrategyStats {
   scenario: string;
@@ -6,6 +6,8 @@ export interface StrategyStats {
   repeats: number;
   total_claims: number;
   ground_truth_affected: number;
+  truly_unaffected: number;
+  returned_count: number;
   flagged_for_review: number;
   preserved_safe: number;
   tp: number;
@@ -19,11 +21,15 @@ export interface StrategyStats {
   context_availability: number;
   median_latency_ms: number;
   p95_latency_ms: number;
+  per_trial_correctness_consistent: boolean;
+  trial_latencies_ms: number[];
 }
 
 export interface ScenarioData {
   scenario: string;
   description: string;
+  storage_mode: "single_file_rl" | "in_memory";
+  per_trial_correctness_consistent: boolean;
   strategies: StrategyStats[];
   assurance_diagnostics?: {
     gaps_by_category: Record<string, number>;
@@ -32,12 +38,12 @@ export interface ScenarioData {
   };
 }
 
-const scenarios = rawArtifact.results.scenarios as ScenarioData[];
+const scenarios = rawArtifact.scenarios as ScenarioData[];
 
 function getStrategy(scenarioName: string, strategyName: StrategyStats["strategy"]): StrategyStats {
   const sc = scenarios.find((s) => s.scenario === scenarioName);
   if (!sc) {
-    throw new Error(`Missing scenario '${scenarioName}' in benchmark-v0.1.0.json`);
+    throw new Error(`Missing scenario '${scenarioName}' in benchmark-v0.1.0-corrected.json`);
   }
   const st = sc.strategies.find((x) => x.strategy === strategyName);
   if (!st) {
@@ -57,19 +63,21 @@ const negCtrlScenario = scenarios.find((s) => s.scenario === "incomplete_depende
 const negCtrlReval = getStrategy("incomplete_dependency_coverage", "reval_selective");
 
 export const BENCHMARK_META = {
-  releaseVersion: rawArtifact.release_version,
-  relateVersion: rawArtifact.environment.relate_db_version,
-  pythonVersion: rawArtifact.environment.python_version,
-  osPlatform: rawArtifact.environment.os_platform,
-  processor: rawArtifact.environment.processor,
-  cpuCount: rawArtifact.environment.cpu_count_logical,
-  measuredAtUtc: rawArtifact.environment.measured_at_utc,
-  baseGitHead: rawArtifact.environment.base_git_head,
-  repeatsPerScenario: rawArtifact.results.repeats_per_scenario,
+  artifactVersion: rawArtifact.artifact_version,
+  relateVersion: rawArtifact.provenance.relate_db_version,
+  pythonVersion: rawArtifact.provenance.python_version,
+  osPlatform: rawArtifact.provenance.os_platform,
+  processor: rawArtifact.provenance.processor,
+  cpuCount: rawArtifact.provenance.cpu_count_logical,
+  measuredAtUtc: rawArtifact.provenance.measured_at_utc,
+  gitHead: rawArtifact.provenance.git_head,
+  workingTreeDirty: rawArtifact.provenance.working_tree_dirty,
+  sourcesSha256: rawArtifact.provenance.evaluated_sources_sha256,
+  repeatsPerScenario: rawArtifact.repeats_per_scenario,
   totalScenarios: scenarios.length,
-  methodologyNote: rawArtifact.results.methodology_note,
+  methodologyNote: rawArtifact.methodology_note,
   timingBoundaries: rawArtifact.timing_boundaries,
-  instrumentationNote: rawArtifact.controlled_instrumentation_note,
+  metricDefinitions: rawArtifact.metric_definitions,
 } as const;
 
 export const LARGE_SCALE_SUMMARY = {

@@ -119,16 +119,23 @@ def run_demo() -> None:
                 f"{rv.inspect('dec_deploy_jwt')['record']['integrity_status']}"
             )
 
-            print("\n6. Updated strict retrieval & explicit remediation of executed deployment:")
+            print("\n6. Updated strict retrieval & explicit simulated operator remediation:")
             repaired_ctx = rv.retrieve("RS256", policy=RetrievalPolicy.STRICT)
             print(f"   Returned verified items: {[i.claim_id for i in repaired_ctx.items]}")
+            print(
+                "   [Disclosure] Simulated operator remediation only: this example demonstrates "
+                "recording remediation telemetry, not performing a real deployment or test suite run."
+            )
             rem = rv.remediate_decision(
                 decision_id="dec_deploy_jwt",
                 actor="coding-agent",
-                remediation_note="Replaced HS256 validator with RS256 JWKS middleware and verified integration tests",
-                action_taken="Deployed RS256 gateway middleware revision",
+                remediation_note=(
+                    "[SIMULATED] Recorded operator remediation acknowledgment against RS256 JWKS claims "
+                    "(no external deployment or test suite executed)"
+                ),
+                action_taken="[SIMULATED] Logged RS256 JWKS gateway remediation record",
             )
-            print(f"   Decision after explicit remediation: {rem.integrity_status} ({rem.action_taken})")
+            print(f"   Decision after simulated remediation: {rem.integrity_status} ({rem.action_taken})")
 
 
 if __name__ == "__main__":

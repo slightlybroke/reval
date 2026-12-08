@@ -1,5 +1,8 @@
 # Reval Public Product Website (`apps/web`)
 
+Official production site: **https://try-reval.vercel.app/**  
+Official source repository: **https://github.com/slightlybroke/reval**
+
 Standalone static product website for **Reval v0.1.0**, physically isolated from any writable Reval backend or Relate workspace.
 
 ## Features
@@ -21,11 +24,11 @@ npm run preview
 
 ## Deploying to Vercel
 
-[`vercel.json`](vercel.json) configures Vite static output (`dist/`) cleanly:
+[`vercel.json`](vercel.json) configures Vite static output (`dist/`) for [https://try-reval.vercel.app/](https://try-reval.vercel.app/):
 
 1. Import `https://github.com/slightlybroke/reval` in Vercel.
 2. Set **Root Directory** to `apps/web`.
 3. Keep the framework preset on **Vite** (`npm ci`, `npm run build`, output directory `dist`).
-4. Optional post-deploy SEO update: once assigned a canonical domain, add `<link rel="canonical" ...>` and absolute `og:url` / `og:image` URLs in [`index.html`](index.html) and update `Sitemap:` in [`public/robots.txt`](public/robots.txt).
+4. Canonical URL, OpenGraph/Twitter social card metadata, `public/sitemap.xml`, and `public/robots.txt` are pre-configured for `https://try-reval.vercel.app/`.
 
 No Node.js runtime or Python server is required to host `apps/web/dist/`.

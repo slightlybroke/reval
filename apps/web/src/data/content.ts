@@ -55,7 +55,7 @@ export const LIFECYCLE_CAPABILITIES: LifecycleStageSpec[] = [
     summary:
       "Deterministically parse Markdown headings, tables, KV bullets, normative statements, YAML, JSON, TOML, frontmatter, and stored revisions into reviewable ContextCandidate records.",
     guarantee:
-      "Staged candidates never bypass human/named-actor review or verification policies. Optional AI extraction adds randomized XML fencing, quote-grounding validation, <=0.65 confidence caps, and explicit REVAL_ALLOW_EXTERNAL_LLM=1 opt-in.",
+      "Staged candidates never enter verified retrieval without actor-attributed acceptance and active source-hash verification. Optional AI extraction uses defense-in-depth safeguards (explicit opt-in, randomized delimiters, quote grounding, confidence <= 0.65) that reduce unsupported proposals without guaranteeing semantic correctness or immunity to adversarial text.",
     surface: "reval discover · /api/discover · Studio Discover",
     artifactTitle: "Staged Candidate (never auto-promoted)",
     artifactCode: `{
@@ -92,7 +92,7 @@ export const LIFECYCLE_CAPABILITIES: LifecycleStageSpec[] = [
     verb: "Monitor",
     title: "Detect meaningful revisions locally",
     summary:
-      "Sentinel watches workspace directories cleanly with debounced saves, .revalignore rules, symlink escape containment, secret-file exclusions (.env*, *.key, *.pem), and section-level hashing.",
+      "Sentinel monitors directories locally using debounced saves, symlink containment, .revalignore rules, secret-path exclusions (.env*, *.key, *.pem), and section hashing—reducing risk without claiming guarantees against secrets inside ordinary text files.",
     guarantee:
       "Section-level Markdown and YAML diffing keeps claims grounded in unchanged sections verified instead of invalidating an entire file.",
     surface: "reval watch · reval sync · SentinelWatcher",
@@ -144,11 +144,11 @@ conflicts: ["ctx_timeout_policy (15m)" <-> "ctx_timeout_gateway (60m)"]`,
     id: "assure",
     step: "06",
     verb: "Assure",
-    title: "Expose structural coverage blind spots explicitly",
+    title: "Expose eight structural diagnostic categories",
     summary:
-      "Run deterministic coverage diagnostics across 8 structural categories to uncover unanchored claims, orphaned nodes, missing source revisions, unresolved conflicts, and pending candidates.",
+      "Run deterministic diagnostics across eight categories to flag unanchored sources, orphaned claims, missing revisions, unresolved disputes, and pending candidates.",
     guarantee:
-      "Ships with an explicit completeness warning: structural health in Relate cannot detect real-world dependencies never recorded in the graph.",
+      "Explicit completeness warning clarifies that structural graph diagnostics do not guarantee discovery of unmodeled real-world dependencies.",
     surface: "reval assurance · GET /api/assurance · MCP coverage_assurance",
     artifactTitle: "Assurance Gap Sample",
     artifactCode: `{
@@ -184,7 +184,7 @@ remediate_decision("dec_gateway_jwt", actor="sec-eng", action_taken="Rotated JWK
     summary:
       "Agents query via STRICT (block stale/disputed/unverified), ADVISORY (annotate non-verified risks), or bitemporal HISTORICAL reconstruction across known_at and applicable_at timelines.",
     guarantee:
-      "No stale or disputed knowledge leaks unflagged into agent tool calls across Python SDK, CLI, HTTP REST, or read-only/writable MCP stdio.",
+      "Agents query via STRICT, ADVISORY, or bitemporal HISTORICAL policies across CLI, Python SDK, FastAPI REST, or MCP stdio (8 read-only tools plus 7 mutating tools gated when --read-only is passed).",
     surface: "reval retrieve --policy strict | advisory | historical · MCP retrieve_context",
     artifactTitle: "Strict & Historical Reconstruction",
     artifactCode: `# Current STRICT query blocks stale nodes (0% stale exposure):
@@ -255,11 +255,11 @@ export const STUDIO_SHOTS: StudioShot[] = [
     src: "./screenshots/studio-assurance.png",
     title: "Reval Assurance Coverage Diagnostics",
     caption:
-      "Surfaces 8 deterministic structural graph gaps including missing section anchors, orphaned context, unverified dependency candidates, and open contradictions.",
+      "Surfaces eight deterministic diagnostic categories—such as incomplete section anchors, orphaned context, unverified dependency candidates, and open contradictions (gap counts vary per workspace).",
     highlights: [
       "Maps orphaned claims directly to ContextRotBench negative controls",
-      "Explicit warning distinguishing Relate graph structure from external truth",
-      "Concrete CLI and Studio actions suggested per gap",
+      "Explicit warning distinguishing structural Relate signs from real completeness",
+      "Concrete CLI and Studio actions suggested per diagnostic finding",
     ],
   },
   {
@@ -305,36 +305,40 @@ export const QUICKSTART_EXAMPLES: QuickstartTabSpec[] = [
   {
     id: "install",
     label: "Install",
-    filename: "shell (source install)",
-    note: "v0.1.0 source distribution. PyPI package reval-engine returned HTTP 404 (unpublished; planned), while reval on PyPI is an unrelated package.",
-    code: `# Clone verified v0.1.0 repository and install editable package + optional extras
+    filename: "Windows PowerShell & macOS/Linux (source install)",
+    note: "Reval v0.1.0 is currently distributed from source (verified on Windows 11 / Python 3.12.10; pyproject.toml declares >=3.11). PyPI publication is planned.",
+    code: `# Clone default branch (once release tag v0.1.0 is pushed, --branch v0.1.0 targets the tag)
 git clone https://github.com/slightlybroke/reval.git
 cd reval
-python -m venv .venv
-# Windows (PowerShell): .\\.venv\\Scripts\\Activate.ps1
-# macOS / Linux:        source .venv/bin/activate
-pip install -e ".[all]"
 
-# Or install directly from a pre-built release wheel verified with SHA256SUMS.txt
-# pip install "reval_engine-0.1.0-py3-none-any.whl[all]"`,
+# Windows PowerShell (uses explicit .venv executable to avoid system Python mistakes)
+python -m venv .venv
+.\\.venv\\Scripts\\python.exe -m pip install -e ".[all]"
+.\\.venv\\Scripts\\reval.exe --help
+
+# macOS / Linux (Unix instructions use explicit .venv/bin executables)
+python3 -m venv .venv
+.venv/bin/python -m pip install -e ".[all]"
+.venv/bin/reval --help`,
   },
   {
     id: "cli",
     label: "CLI",
     filename: "terminal (local workspace)",
-    note: "Initialize reproducible seeded .rl store, inspect dependency blast radius, preview repairs, and query policies.",
-    code: `# Regenerate reproducible sample Relate store (data/reval.rl)
-reval seed --db data/reval.rl
+    note: "Inspect reproducible seeded .rl store, trace blast radius, preview repairs, and query policies via explicit venv CLI.",
+    code: `# Inspect pre-populated sample store or initialize a fresh seeded store at data/reval.rl
+.\\.venv\\Scripts\\reval.exe health --db data\\reval.rl
+.\\.venv\\Scripts\\reval.exe seed --db data\\reval.rl
 
-# Discover structured candidates & inspect structural assurance gaps
-reval discover ./docs --preview
-reval assurance --db data/reval.rl
+# Preview structured discovery & inspect eight Assurance diagnostic categories
+.\\.venv\\Scripts\\reval.exe discover ./docs --preview
+.\\.venv\\Scripts\\reval.exe assurance --db data\\reval.rl
 
 # Trace drift impact, enforce strict policy, and preview repair diff
-reval impact auth-spec --db data/reval.rl
-reval retrieve "authentication" --policy strict --db data/reval.rl
-reval repair ctx_auth_signing --preview --db data/reval.rl
-reval inspect dec_gateway_jwt --db data/reval.rl`,
+.\\.venv\\Scripts\\reval.exe impact auth-spec --db data\\reval.rl
+.\\.venv\\Scripts\\reval.exe retrieve "authentication" --policy strict --db data\\reval.rl
+.\\.venv\\Scripts\\reval.exe repair ctx_auth_signing --preview --db data\\reval.rl
+.\\.venv\\Scripts\\reval.exe inspect dec_gateway_jwt --db data\\reval.rl`,
   },
   {
     id: "python",
@@ -381,7 +385,7 @@ curl -s -X POST http://127.0.0.1:8787/api/discover \\
     id: "mcp",
     label: "MCP Config",
     filename: ".gemini/settings.json or mcp.json",
-    note: "Expose Reval's 15 stdio MCP tools (read-only or writable) directly to Gemini CLI, Claude Code, Cursor, or Codex.",
+    note: "Expose Reval's 15 stdio MCP tools (8 read-only tools plus 7 mutating tools gated when --read-only is passed).",
     code: `{
   "mcpServers": {
     "reval": {
@@ -393,8 +397,7 @@ curl -s -X POST http://127.0.0.1:8787/api/discover \\
         "--workspace",
         "reval-dogfooding",
         "--read-only"
-      ],
-      "trust": true
+      ]
     }
   }
 }`,
@@ -403,42 +406,42 @@ curl -s -X POST http://127.0.0.1:8787/api/discover \\
     id: "studio",
     label: "Local Studio",
     filename: "reval serve (local host only)",
-    note: "Launch pre-compiled Reval Studio + Sentinel file watcher on a local port (no runtime Node.js needed).",
+    note: "Launch compiled Reval Studio + Sentinel file watcher on http://127.0.0.1:8787 (zero runtime Node.js needed).",
     code: `# Serve FastAPI API + bundled Studio assets locally at http://127.0.0.1:8787
-reval serve --db data/reval.rl --port 8787
+.\\.venv\\Scripts\\reval.exe serve --db data\\reval.rl --port 8787
 
-# Optionally enable live Sentinel watching on a documentation folder in the same process
-reval serve --db data/reval.rl --port 8787 --watch ./docs
+# Initialize the reproducible pre-drift live recording workspace & launch Studio
+.\\.venv\\Scripts\\python.exe examples\\coding-agent\\recording_workspace.py --reset
+.\\.venv\\Scripts\\reval.exe serve --db .reval\\recording-workspace\\recording.rl --workspace recording-demo --watch .reval\\recording-workspace\\docs --root .reval\\recording-workspace --port 8787
 
 # Run standalone agent example demos in temporary isolated directories
-python examples/coding-agent/demo.py
-python examples/repo-dogfooding/demo_drift.py`,
+.\\.venv\\Scripts\\python.exe examples\\coding-agent\\demo.py`,
   },
 ];
 
 export const AGENT_EVAL_DATA = {
   cli: "gemini CLI v0.71.1",
   model: "gemini-3.5-flash-lite",
-  fixture: "examples/repo-dogfooding/.reval/repo_context.rl",
+  fixture: "examples/repo-dogfooding/eval_agent_task.py",
   beforeDrift: {
-    sessionId: "a2f487b8-0660-48e3-9cb1-ecb3a58b4929",
-    wallClockMs: "51,645 ms",
-    mcpTotalMs: "77 ms",
+    sessionId: "99bb6929-2f1c-45b9-97c3-0dc01196a52c",
+    wallClockMs: "11,986 ms",
+    mcpTotalMs: "95 ms",
     calls: [
-      { tool: "mcp_reval_retrieve_context", ms: "24 ms", detail: "Returned repo_single_owner verified under STRICT policy" },
-      { tool: "mcp_reval_inspect_context", ms: "25 ms", detail: "Verified rev_arch-overview_v1 provenance" },
-      { tool: "mcp_reval_coverage_assurance", ms: "28 ms", detail: "Surfaced 4 structural Assurance gaps honestly" },
+      { tool: "mcp_reval_retrieve_context", ms: "29 ms", detail: "Returned repo_single_owner verified under STRICT policy" },
+      { tool: "mcp_reval_inspect_context", ms: "30 ms", detail: "Verified rev_arch-overview_v1 provenance" },
+      { tool: "mcp_reval_coverage_assurance", ms: "36 ms", detail: "Surfaced 4 findings across structural Assurance categories" },
     ],
   },
   afterDrift: {
-    sessionId: "40088054-3b07-4abf-8ea0-63a4259a6931",
-    wallClockMs: "27,076 ms",
-    mcpTotalMs: "152 ms",
+    sessionId: "afa1f304-dd76-4e96-a7fd-2f39dde9f7e9",
+    wallClockMs: "12,600 ms",
+    mcpTotalMs: "242 ms",
     calls: [
-      { tool: "mcp_reval_retrieve_context", ms: "26 ms", detail: "Returned 0 verified WorkspaceOwner items; withheld stale claims" },
-      { tool: "mcp_reval_check_context (2x)", ms: "54 ms", detail: "Confirmed strict_eligible = false on repo_single_owner & repo_mcp_bridge" },
-      { tool: "mcp_reval_analyze_impact", ms: "32 ms", detail: "Traced agents-md -> dec_arch_single_owner remediation_required" },
-      { tool: "mcp_reval_preview_repair", ms: "40 ms", detail: "Inspected rev_agents-md_v2 diff & downstream repair dependencies" },
+      { tool: "mcp_reval_retrieve_context", ms: "34 ms", detail: "Returned 0 verified WorkspaceOwner items; withheld stale claims" },
+      { tool: "mcp_reval_check_context (2x)", ms: "70 ms", detail: "Confirmed strict_eligible = false on repo_single_owner & repo_mcp_bridge" },
+      { tool: "mcp_reval_analyze_impact", ms: "75 ms", detail: "Traced agents-md -> dec_arch_single_owner remediation_required" },
+      { tool: "mcp_reval_preview_repair", ms: "63 ms", detail: "Inspected rev_agents-md_v2 diff & downstream repair dependencies" },
     ],
   },
 } as const;
@@ -478,7 +481,7 @@ export const FAQ_ENTRIES: FaqEntry[] = [
     id: "require-llm",
     question: "Does Reval require an LLM?",
     answer:
-      "No. All core operations—source revision diffing, BFS dependency invalidation, contradiction detection, strict/advisory/historical retrieval, Assurance gap diagnostics, and deterministic repair proposals—execute locally without an LLM. Optional ContextExtractor providers are strictly opt-in (requiring --ai and REVAL_ALLOW_EXTERNAL_LLM=1 for remote endpoints).",
+      "No. All core operations—source revision diffing, BFS dependency invalidation, contradiction detection, strict/advisory/historical retrieval, eight Assurance diagnostic categories, and deterministic repair proposals—execute locally without an LLM. Optional AI extraction uses defense-in-depth safeguards (explicit opt-in including REVAL_ALLOW_EXTERNAL_LLM=1, source-grounding checks, bounded confidence <= 0.65, and active source-revision verification), which reduce unsupported proposals without guaranteeing semantic correctness or verified human identity.",
   },
   {
     id: "require-cloud",

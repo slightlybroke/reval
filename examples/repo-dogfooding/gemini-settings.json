@@ -7,9 +7,9 @@
         "--db",
         "examples/repo-dogfooding/.reval/repo_context.rl",
         "--workspace",
-        "reval-dogfooding"
-      ],
-      "trust": true
+        "reval-dogfooding",
+        "--read-only"
+      ]
     }
   }
 }

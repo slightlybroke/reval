@@ -4,22 +4,22 @@ const PILLARS = [
   {
     icon: ServerOff,
     title: "Zero mandatory cloud or DB daemon",
-    body: "Workspaces live in one portable Relate .rl file orchestrated locally by WorkspaceOwner—no Docker Compose stack, managed SaaS lock-in, or background Postgres cluster required.",
+    body: "Workspaces live in one portable Relate .rl file orchestrated by WorkspaceOwner (Dedicated Database Owner Thread)—no Docker stack, external SaaS lock-in, or background Postgres cluster needed.",
   },
   {
     icon: HardDrive,
     title: "Deterministic core with zero mandatory LLM",
-    body: "Section hashing, BFS invalidation traversal, strict/advisory/historical queries, Assurance diagnostics, and repair candidate diffs execute locally and deterministically.",
+    body: "Section hashing, BFS invalidation traversal, strict/advisory/historical queries, eight Assurance diagnostic categories, and repair candidate diffs execute locally and deterministically.",
   },
   {
     icon: LockKeyhole,
-    title: "Explicit external AI opt-in boundaries",
-    body: "Optional LLM extraction is disabled unless explicitly requested via --ai and requires REVAL_ALLOW_EXTERNAL_LLM=1 for remote API calls, backed by quote-grounding validation and confidence caps.",
+    title: "Defense-in-depth trust boundaries",
+    body: "Optional AI extraction uses explicit external-provider opt-in, source-grounding checks, bounded confidence, and actor-attributed acceptance—reducing risk without guaranteeing semantic correctness, human identity verification, or immunity to adversarial source text.",
   },
   {
     icon: Scale,
     title: "Apache-2.0 open source on Relate",
-    body: "Honest about v0.1.0 boundaries: single-file local control plane today, with multi-writer team servers, turnkey framework adapters, and Reval Cloud planned explicitly as future roadmap milestones.",
+    body: "Honest about v0.1.0 scope: secret-path exclusions do not inspect ordinary prose for pasted secrets, and multi-writer servers or Reval Cloud remain roadmap items.",
   },
 ];
 

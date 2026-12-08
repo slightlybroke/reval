@@ -118,40 +118,41 @@ export function GraphExplorer({
             "border-width": 2.5,
             color: "#F1FAF5",
             "font-family": "JetBrains Mono, ui-monospace, monospace",
-            "font-size": 13,
+            "font-size": 14,
+            "font-weight": 600,
             "text-valign": "bottom",
             "text-margin-y": 7,
-            width: 38,
-            height: 38,
+            width: 44,
+            height: 44,
             "text-background-color": "#090F0D",
-            "text-background-opacity": 0.92,
-            "text-background-padding": "3px",
+            "text-background-opacity": 0.94,
+            "text-background-padding": "4px",
           },
         },
         {
           selector: "node.source",
-          style: { shape: "diamond", width: 42, height: 42 },
+          style: { shape: "diamond", width: 46, height: 46 },
         },
         {
           selector: "node.decision",
-          style: { shape: "hexagon", width: 42, height: 42 },
+          style: { shape: "hexagon", width: 46, height: 46 },
         },
         {
           selector: "edge",
           style: {
-            width: 1.8,
-            "line-color": "#2E5245",
-            "target-arrow-color": "#2E5245",
+            width: 2.0,
+            "line-color": "#386454",
+            "target-arrow-color": "#386454",
             "target-arrow-shape": "triangle",
             "curve-style": "bezier",
             label: "data(label)",
-            color: "#9AB4AA",
+            color: "#CBE0D7",
             "font-family": "JetBrains Mono, ui-monospace, monospace",
-            "font-size": 10,
+            "font-size": 11,
             "text-rotation": "autorotate",
             "text-background-color": "#090F0D",
-            "text-background-opacity": 0.9,
-            "text-background-padding": "2px",
+            "text-background-opacity": 0.94,
+            "text-background-padding": "3px",
           },
         },
         {
@@ -189,21 +190,30 @@ export function GraphExplorer({
         },
         {
           selector: ".impact-dim",
-          style: { opacity: 0.42 },
+          style: { opacity: 0.72 },
         },
         {
           selector: ".impact-edge",
-          style: { width: 3.2 },
+          style: { width: 3.4 },
         },
       ],
       layout: {
-        name: "breadthfirst",
-        directed: true,
-        padding: 22,
-        spacingFactor: 1.15,
-        avoidOverlap: true,
-        nodeDimensionsIncludeLabels: true,
+        name: "cose",
+        animate: false,
+        randomize: false,
+        padding: 28,
+        componentSpacing: 65,
+        nodeOverlap: 32,
+        nodeRepulsion: () => 32000,
+        idealEdgeLength: () => 135,
+        edgeElasticity: () => 95,
+        gravity: 0.72,
+        numIter: 900,
       },
+    });
+
+    cy.ready(() => {
+      cy.fit(undefined, 28);
     });
 
     cy.on("tap", "node", (evt) => {
@@ -274,7 +284,7 @@ export function GraphExplorer({
         <div
           ref={containerRef}
           aria-label="Interactive Reval context dependency graph"
-          className="h-[460px] w-full"
+          className="h-[520px] w-full"
         />
         {visibleData.nodes.length === 0 && (
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center p-6 text-center">

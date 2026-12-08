@@ -17,17 +17,19 @@ export function BenchmarksSection() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-3xl">
             <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#55E6A5]">
-              ContextRotBench · Measured Evaluation ({BENCHMARK_META.releaseVersion})
+              ContextRotBench · Measured Evaluation ({BENCHMARK_META.artifactVersion})
             </p>
             <h2 id="benchmarks-heading" className="section-title mt-3 font-semibold text-[#EDF7F1]">
               Deterministic precision, review-scope reduction, and honest failure boundaries.
             </h2>
             <p className="prose-measure mt-3 text-sm leading-relaxed text-[#A5BBAE] sm:text-base">
-              All numbers below derive programmatically from the machine-readable{" "}
-              <code className="font-mono text-[#EDF7F1]">benchmarks/contextrotbench/results/v0.1.0.json</code>{" "}
-              artifact across <span className="font-mono text-[#EDF7F1]">{BENCHMARK_META.totalScenarios}</span>{" "}
+              All figures below derive programmatically from{" "}
+              <code className="font-mono text-[#EDF7F1]">
+                benchmarks/contextrotbench/results/v0.1.0-corrected.json
+              </code>{" "}
+              across <span className="font-mono text-[#EDF7F1]">{BENCHMARK_META.totalScenarios}</span>{" "}
               scenarios (<span className="font-mono text-[#EDF7F1]">{BENCHMARK_META.repeatsPerScenario}</span>{" "}
-              repeats each).
+              identical deterministic repeats each).
             </p>
           </div>
           <span className="inline-flex items-center gap-2 rounded-lg border border-[#1E352D] bg-[#111C18] px-3 py-1.5 font-mono text-xs text-[#A5BBAE]">
@@ -57,8 +59,9 @@ export function BenchmarksSection() {
               {LARGE_SCALE_SUMMARY.staleExposurePct.toFixed(1)}%
             </div>
             <p className="mt-1.5 text-xs text-[#A5BBAE]">
-              Compared to <span className="font-mono text-[#EF6767]">{LARGE_SCALE_SUMMARY.naiveStaleExposurePct}%</span>{" "}
-              stale exposure in naive retrieval under strict policy gating.
+              Strict gate returns <span className="font-mono text-[#55E6A5]">0/232</span> drifted items, vs{" "}
+              <span className="font-mono text-[#EF6767]">{LARGE_SCALE_SUMMARY.naiveStaleExposurePct}%</span>{" "}
+              (<span className="font-mono text-[#EF6767]">18/250</span>) in ungated naive retrieval.
             </p>
           </div>
 
@@ -68,9 +71,9 @@ export function BenchmarksSection() {
               {LARGE_SCALE_SUMMARY.medianMs.toFixed(2)} ms
             </div>
             <p className="mt-1.5 text-xs text-[#A5BBAE]">
-              Median sync+traverse time; p95{" "}
-              <span className="font-mono text-[#EDF7F1]">{LARGE_SCALE_SUMMARY.p95Ms.toFixed(2)} ms</span>{" "}
-              across 250 claims.
+              Median drift+strict workload (<code className="font-mono text-[#EDF7F1]">.rl</code>); max of{" "}
+              {BENCHMARK_META.repeatsPerScenario} repeats:{" "}
+              <span className="font-mono text-[#EDF7F1]">{LARGE_SCALE_SUMMARY.p95Ms.toFixed(2)} ms</span>.
             </p>
           </div>
 
@@ -105,28 +108,28 @@ export function BenchmarksSection() {
               >
                 {/* Row 1: Naive Retrieval */}
                 <text x="10" y="24" fill="#EDF7F1" fontSize="12" fontWeight="600" fontFamily="Geist, sans-serif">
-                  Naive Retrieval
+                  Naive Retrieval (ungated baseline)
                 </text>
                 <text x="590" y="24" textAnchor="end" fill="#EF6767" fontSize="11" fontFamily="JetBrains Mono, monospace">
-                  7.2% workspace stale exposure · 0% recall
+                  7.2% stale exposure (18/250 returned) · 0% recall
                 </text>
                 <rect x="10" y="34" width="580" height="24" rx="5" fill="#16251F" />
                 <rect x="10" y="34" width="580" height="24" rx="5" fill="#EF6767" fillOpacity="0.28" stroke="#EF6767" />
                 <text x="22" y="50" fill="#EDF7F1" fontSize="10.5" fontFamily="JetBrains Mono, monospace">
-                  Returns all 18 drifted claims as trusted
+                  Returns all 18 drifted claims unflagged alongside 232 unaffected
                 </text>
 
                 {/* Row 2: Full Refresh */}
                 <text x="10" y="92" fill="#EDF7F1" fontSize="12" fontWeight="600" fontFamily="Geist, sans-serif">
-                  Full Refresh
+                  Full Refresh (blanket flag model)
                 </text>
                 <text x="590" y="92" textAnchor="end" fill="#FFB66C" fontSize="11" fontFamily="JetBrains Mono, monospace">
-                  250 / 250 flagged · 0 preserved
+                  250 / 250 flagged · 0 preserved available
                 </text>
                 <rect x="10" y="102" width="580" height="24" rx="5" fill="#16251F" />
                 <rect x="10" y="102" width="580" height="24" rx="5" fill="#FFB66C" fillOpacity="0.26" stroke="#FFB66C" />
                 <text x="22" y="118" fill="#EDF7F1" fontSize="10.5" fontFamily="JetBrains Mono, monospace">
-                  Re-verifies 232 unaffected claims needlessly (250 / 250)
+                  Full refresh flags 232 unaffected claims for unnecessary review
                 </text>
 
                 {/* Row 3: Reval Selective */}
@@ -183,14 +186,11 @@ export function BenchmarksSection() {
             </div>
 
             <div className="mt-4 rounded-xl border border-[#1E352D] bg-[#070D0B] p-3.5 text-xs leading-relaxed text-[#A5BBAE]">
-              <strong className="text-[#EDF7F1]">Assurance Warning:</strong> Reval cannot invalidate
-              dependencies that were never declared. Running{" "}
-              <code className="font-mono text-[#55E6A5]">reval assurance</code> caught the{" "}
-              {NEGATIVE_CONTROL_SUMMARY.orphanedGaps} unlinked claims (
-              <code className="font-mono text-[#EDF7F1]">
-                {NEGATIVE_CONTROL_SUMMARY.orphanedClaimIds.slice(0, 3).join(", ")}...
-              </code>
-              ).
+              <strong className="text-[#EDF7F1]">Coverage Limit:</strong> Reval cannot propagate
+              invalidation across dependencies that were never modeled.{" "}
+              <code className="font-mono text-[#55E6A5]">reval assurance</code> surfaces observable
+              structural signs ({NEGATIVE_CONTROL_SUMMARY.orphanedGaps} unlinked claims), but does not
+              guarantee automatic discovery of hidden real-world relationships.
             </div>
           </div>
         </div>
@@ -261,12 +261,18 @@ export function BenchmarksSection() {
           <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-[#1E352D] bg-[#0B1210] px-4 py-3 text-xs leading-relaxed text-[#A5BBAE]">
             <Info className="mt-0.5 size-4 shrink-0 text-[#55E6A5]" aria-hidden="true" />
             <div>
-              <span className="font-semibold text-[#EDF7F1]">Methodology &amp; Timing Boundary:</span>{" "}
-              {BENCHMARK_META.methodologyNote} Measured on{" "}
-              <code className="font-mono text-[#EDF7F1]">{BENCHMARK_META.osPlatform}</code> (base git commit{" "}
-              <code className="font-mono text-[#EDF7F1]">{BENCHMARK_META.baseGitHead}</code>). Single-event
-              mutation latency reflects deterministic Relate <code className="font-mono text-[#EDF7F1]">.rl</code>{" "}
-              traversal without LLM calls or OS disk sync variance from large multi-tenant servers.
+              <span className="font-semibold text-[#EDF7F1]">Methodology, Denominators &amp; Provenance:</span>{" "}
+              {BENCHMARK_META.methodologyNote} Stale exposure divides stale returned claims by{" "}
+              <code className="font-mono text-[#EDF7F1]">|returned|</code>; precision divides true positives by{" "}
+              <code className="font-mono text-[#EDF7F1]">|flagged|</code>; recall divides true positives by{" "}
+              <code className="font-mono text-[#EDF7F1]">|truth|</code>. Because all 3 strategies measure distinct
+              workloads and <code className="font-mono text-[#EDF7F1]">N=5</code> nearest-rank p95 equals the max
+              sample (<span className="font-mono text-[#EDF7F1]">{LARGE_SCALE_SUMMARY.p95Ms.toFixed(2)} ms</span>),
+              timing figures are not production SLAs. Artifact:{" "}
+              <code className="font-mono text-[#EDF7F1]">{BENCHMARK_META.artifactVersion}</code> on{" "}
+              <code className="font-mono text-[#EDF7F1]">{BENCHMARK_META.osPlatform}</code> (base HEAD{" "}
+              <code className="font-mono text-[#EDF7F1]">{BENCHMARK_META.gitHead.slice(0, 7)}</code>, sources SHA{" "}
+              <code className="font-mono text-[#EDF7F1]">{BENCHMARK_META.sourcesSha256.slice(0, 10)}</code>).
             </div>
           </div>
         </div>

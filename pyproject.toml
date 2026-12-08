@@ -43,7 +43,7 @@ dev = [
 reval = "reval.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/slightlybroke/reval"
+Homepage = "https://try-reval.vercel.app/"
 Repository = "https://github.com/slightlybroke/reval"
 Documentation = "https://github.com/slightlybroke/reval/tree/main/docs"
 Changelog = "https://github.com/slightlybroke/reval/blob/main/CHANGELOG.md"
