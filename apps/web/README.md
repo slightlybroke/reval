@@ -1,22 +1,31 @@
 # Reval Public Product Website (`apps/web`)
 
-Standalone static landing site for Reval, separated completely from any writable local Reval control plane or Relate workspace.
+Standalone static product website for **Reval v0.1.0**, physically isolated from any writable Reval backend or Relate workspace.
 
-## What It Renders
+## Features
 
-- Visual identity matching Reval Studio (`#0B1210` Graphite, `#55E6A5` Reval Mint, `#FFB66C` Amber, `#EF6767` Coral, Geist UI, JetBrains Mono).
-- Client-side interactive source-drift walkthrough clearly labeled as a deterministic browser simulation.
-- Captured screenshots of Reval Studio views (`public/screenshots/studio-*.png`).
-- Source-installation quickstart (`v0.1.0`), Python SDK / CLI / MCP / REST examples, Reval Assurance coverage summary, and verified `ContextRotBench` + Gemini CLI evaluation results.
+- Visual design system aligned with Reval Studio (`#0B1210` Graphite, `#55E6A5` Reval Mint, `#FFB66C` Amber, `#EF6767` Coral, Geist UI, JetBrains Mono).
+- Interactive browser hero graph (`Baseline` / `After Drift`) and explicit `CLIENT-SIDE SIMULATION` walking through all 11 lifecycle stages from verified context to selective repair and executed-decision remediation.
+- Interactive 8-stage capability inspector, accessible 7-tab Reval Studio gallery with native `<dialog>` lightbox, Relate-centered architecture diagram + Assurance diagnostic table, 6-tab developer quickstart, and native `<details>` FAQ accordion.
+- Measured metrics driven programmatically from [`src/data/benchmark-v0.1.0.json`](src/data/benchmark-v0.1.0.json) alongside verified Gemini CLI MCP evaluation traces and honest negative-control results.
 
-## Local Preview & Static Build
+## Local Preview & Verification Build
 
 ```bash
 cd apps/web
-npm install
-npm run dev       # Vite dev server on http://localhost:5174
-npm run build     # Outputs deployable static files into apps/web/dist/
+npm ci
+npx tsc --noEmit
+npm run build
 npm run preview
 ```
 
-Deploy the compiled `apps/web/dist/` folder to any static host (GitHub Pages, Cloudflare Pages, Netlify, S3, or Nginx). No Node.js runtime or backend process is required after `npm run build`.
+## Deploying to Vercel
+
+[`vercel.json`](vercel.json) configures Vite static output (`dist/`) cleanly:
+
+1. Import `https://github.com/slightlybroke/reval` in Vercel.
+2. Set **Root Directory** to `apps/web`.
+3. Keep the framework preset on **Vite** (`npm ci`, `npm run build`, output directory `dist`).
+4. Optional post-deploy SEO update: once assigned a canonical domain, add `<link rel="canonical" ...>` and absolute `og:url` / `og:image` URLs in [`index.html`](index.html) and update `Sitemap:` in [`public/robots.txt`](public/robots.txt).
+
+No Node.js runtime or Python server is required to host `apps/web/dist/`.
