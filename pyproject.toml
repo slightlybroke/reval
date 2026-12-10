@@ -44,6 +44,8 @@ reval = "reval.cli:main"
 
 [project.urls]
 Homepage = "https://try-reval.vercel.app/"
+"Demo Video" = "https://youtu.be/Vp_JohfBRQ0"
+Devpost = "https://devpost.com/software/reval-the-context-integrity-platform"
 Repository = "https://github.com/slightlybroke/reval"
 Documentation = "https://github.com/slightlybroke/reval/tree/main/docs"
 Changelog = "https://github.com/slightlybroke/reval/blob/main/CHANGELOG.md"

@@ -16,6 +16,8 @@
 
   <p>
     <strong>Website:</strong> <a href="https://try-reval.vercel.app/">https://try-reval.vercel.app/</a> &nbsp;·&nbsp;
+    <strong>Demo Video:</strong> <a href="https://youtu.be/Vp_JohfBRQ0">https://youtu.be/Vp_JohfBRQ0</a> &nbsp;·&nbsp;
+    <strong>Devpost:</strong> <a href="https://devpost.com/software/reval-the-context-integrity-platform">Devpost</a> &nbsp;·&nbsp;
     <strong>Repository:</strong> <a href="https://github.com/slightlybroke/reval">https://github.com/slightlybroke/reval</a>
   </p>
 
@@ -35,7 +37,7 @@
 
 ## Quickstart
 
-1. **Explore the public browser walkthrough:** Visit [https://try-reval.vercel.app/](https://try-reval.vercel.app/) *(client-side simulation with zero writable backend)*.
+1. **Explore the public browser walkthrough & demo:** Visit [https://try-reval.vercel.app/](https://try-reval.vercel.app/) *(client-side simulation with zero writable backend)*, watch the [demo video](https://youtu.be/Vp_JohfBRQ0), or view the [Devpost showcase](https://devpost.com/software/reval-the-context-integrity-platform).
 2. **Run the deterministic coding-agent example (temporary local `.rl` store):**
    ```powershell
    git clone https://github.com/slightlybroke/reval.git
@@ -242,7 +244,7 @@ Run [`benchmarks/contextrotbench/run_benchmark.py`](benchmarks/contextrotbench/r
 
 Canonical corrected 5-repeat measurements (isolated post-drift workspaces, deterministic consistency verified across all 5 repeats; preserves original [`v0.1.0.json`](benchmarks/contextrotbench/results/v0.1.0.json) untouched alongside [`v0.1.0-corrected.json`](benchmarks/contextrotbench/results/v0.1.0-corrected.json)):
 
-| Scenario (`claims`, `gt`) | Strategy | Flagged (`tp/fp/fn`) | Safe returned (`preserved_safe`) | Stale exp. (`|ret&gt|/|ret|`) | Precision / Recall | Context avail. | Median / Max (`p95`) ms |
+| Scenario (`claims`, `gt`) | Strategy | Flagged (`tp/fp/fn`) | Safe returned (`preserved_safe`) | Stale exposure (rate) | Precision / Recall | Context avail. | Median / Max (`p95`) ms |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `linear_chains` (`16`, `3`) | `naive_retrieval` | `0` (`0/0/3`) | `13` | `0.1875` | `0.0000 / 0.0000` | `1.0000` | `1.89 / 3.72` |
 | `linear_chains` (`16`, `3`) | `full_refresh` | `16` (`3/13/0`) | `0` | `0.0000` | `0.1875 / 1.0000` | `0.0000` | `1.20 / 2.40` |

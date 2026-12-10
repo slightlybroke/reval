@@ -1,6 +1,8 @@
 import { ArrowUpRight, Github, Terminal } from "lucide-react";
 
 const LIVE_SITE_URL = "https://try-reval.vercel.app/";
+const DEMO_VIDEO_URL = "https://youtu.be/Vp_JohfBRQ0";
+const DEVPOST_URL = "https://devpost.com/software/reval-the-context-integrity-platform";
 const GITHUB_REPO = "https://github.com/slightlybroke/reval";
 const GITHUB_VISION = "https://github.com/slightlybroke/reval/blob/main/docs/product/vision.md";
 const GITHUB_RELEASES = "https://github.com/slightlybroke/reval/blob/main/docs/releases/v0.1.0.md";
@@ -66,6 +68,22 @@ export function FooterSection() {
               className="transition hover:text-[#55E6A5]"
             >
               try-reval.vercel.app
+            </a>
+            <a
+              href={DEMO_VIDEO_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="transition hover:text-[#55E6A5]"
+            >
+              Demo Video
+            </a>
+            <a
+              href={DEVPOST_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="transition hover:text-[#55E6A5]"
+            >
+              Devpost
             </a>
             <a
               href={GITHUB_REPO}

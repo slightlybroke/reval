@@ -1,6 +1,8 @@
 # Reval Public Product Website (`apps/web`)
 
 Official production site: **https://try-reval.vercel.app/**  
+Demo video: **https://youtu.be/Vp_JohfBRQ0**  
+Devpost showcase: **https://devpost.com/software/reval-the-context-integrity-platform**  
 Official source repository: **https://github.com/slightlybroke/reval**
 
 Standalone static product website for **Reval v0.1.0**, physically isolated from any writable Reval backend or Relate workspace.
